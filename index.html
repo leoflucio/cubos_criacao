@@ -2451,7 +2451,14 @@ const TT={
   pick:t=>t.left.concat(t.decoys?Object.keys(t.decoys):[]).map(ent),
   skip(t,tp){for(const id of [...t.left]){if(t.fin)break;if(t.kind)Q.inv[t.kind]=Math.max(1,Q.inv[t.kind]||0);const a=ent(id);if(tp&&a)tp2(a);TT.inspect.doIt(t,id);}}},
  build:{start(t){t.total=t.cells.length;for(const c of t.cells){const [x,y,z,b]=c;ghosts.set(key(x,y,z),[x,y,z,b]);protectedSet.add(key(x,y,z));}refreshGhosts();if(t.mark!==false){const c=t.cells[0];t.mk=addMarker(c[0]+.5,c[1]+2.6,c[2]+.5,'q');}},
-  obj(t){const d=t.total-ghosts.size;return [t.title||'Construa',t.text||(`Mire nos lugares brilhantes e ${KC()}.`),d/t.total,` (${d} de ${t.total})`];},
+  obj(t){const d=t.total-ghosts.size;return [t.title||'Construa',t.text||(`Mire nos lugares brilhantes e ${KC()}, ou chegue bem perto e ${KE()}.`),d/t.total,` (${d} de ${t.total})`];},
+  // ajuda: se a mira passar perto de um lugar brilhante (ou estiver bloqueada), coloca no mais próximo
+  click(t,dir){if(editLocked)return false;const d=dir||camera.getWorldDirection(new THREE.Vector3());const h=raycast(8,true,d);if(h&&h.ghost)return false;
+    const o=camera.getWorldPosition(new THREE.Vector3());let best=null,bs=1e9;const v=new THREE.Vector3();
+    for(const [,[x,y,z]] of ghosts){v.set(x+.5,y+.5,z+.5).sub(o);const along=v.dot(d);if(along<.3||along>8)continue;const perp=Math.sqrt(Math.max(0,v.lengthSq()-along*along));if(perp>1.1)continue;const sc=perp+along*.05;if(sc<bs){bs=sc;best=[x,y,z];}}
+    if(!best)return false;placeGhost({x:best[0],y:best[1],z:best[2]});return true;},
+  act(t){const p=player.pos;let best=null,bd=3.6;for(const [,[x,y,z]] of ghosts){const dd=Math.hypot(x+.5-p.x,y+.5-(p.y+1),z+.5-p.z);if(dd<bd){bd=dd;best=[x,y,z];}}
+    if(!best)return false;placeGhost({x:best[0],y:best[1],z:best[2]});return true;},
   check(t){if(!ghosts.size)qDone(t);else updateObjective();},
   skip(t){for(const [k,[x,y,z,b]] of [...ghosts]){setBlock(x,y,z,b||B.PLANK);ghosts.delete(k);}refreshGhosts();qDone(t);}},
  herd:{start(t){t.mks={};t.ids.forEach((id,i)=>{const a=ent(id);a.state='wait';a.qwait=t;a.idx=i;t.mks[id]=markOn(a);});t.mk=markAt(t.to[0],t.to[1],3.2);t.mk.visible=false;},
@@ -2623,7 +2630,7 @@ function startBabel1(){stage=S.QUEST;spawnWorkers();workers.forEach((a,i)=>Q.ent
   qStart([
     T.talk('mestre',[['Mestre de obras','Venha! Vamos fazer tijolos e queimá-los bem.','Gênesis 11.3'],['Mestre de obras','Vamos construir uma cidade, com uma torre que chegue até o céu. Assim vamos ficar famosos!','Gênesis 11.4'],['Mestre de obras','Primeiro, ajude a terminar as casas da cidade.']],{title:'Fale com o mestre de obras'}),
     T.cond({title:'Faça tijolos',text:()=>`Cave terra ou areia com o clique esquerdo (ou Quebrar) para fazer tijolos de barro. Tijolos: ${Math.min(planks,need)} de ${need}.`,check:()=>planks>=need,frac:()=>Math.min(1,planks/need),force(){planks=Math.max(planks,need);renderHotbar();}}),
-    T.build(cells.slice(0,need),{lim:true,title:'Termine a casa',text:()=>`Coloque os tijolos nos buracos da parede da casa (lugares brilhantes): mire e ${KC()}. Tijolos: ${planks}.`}),
+    T.build(cells.slice(0,need),{lim:true,title:'Termine a casa',text:()=>`Coloque os tijolos nos buracos da parede da casa (lugares brilhantes): mire e ${KC()}, ou chegue bem perto e ${KE()}. Tijolos: ${planks}.`}),
     T.talk('mestre',[['Mestre de obras','A cidade está crescendo! Agora vamos subir a torre bem alto.'],['','Eles queriam fama para si mesmos, e não glória para Deus.','Gênesis 11.4']],{title:'Fale com o mestre de obras'}),
   ],{lv:1,base:-60,onEnd(){for(const [k,v] of stash)ghosts.set(k,v);refreshGhosts();babelBegin();}});}
 function startBabel3(){stage=S.QUEST;workers.slice(0,4).forEach((a,i)=>{Q.ent['w'+i]=a;});
