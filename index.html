@@ -2260,7 +2260,10 @@ const Q={on:false,list:[],i:0,t:null,ent:{},inv:{},props:[],carry:null,extra:nul
 const ent=id=>Q.ent[id];
 const KE=()=>touchMode?'toque em Ação':'aperte E';
 const KC=()=>touchMode?'toque':'clique';
-const gy=(x,z,hint)=>groundAt(x,z,hint??WY-3);
+// chão onde se anda: sobe a partir do terreno até achar 2 blocos livres (assim ninguém vai parar em cima do telhado)
+function floorAt(x,z){const ix=Math.floor(x),iz=Math.floor(z);if(ix<0||iz<0||ix>=WX||iz>=WZ)return groundAt(x,z,WY-3);const sol=y=>{const b=getW(ix,y,iz);return isSolid(b)&&b!==B.LEAVES&&b!==B.LOG;};
+  let y=heights[iz*WX+ix]+1;while(y<WY-2&&(sol(y)||sol(y+1)))y++;return y;}
+const gy=(x,z,hint)=>hint!=null?groundAt(x,z,hint):floorAt(x,z);
 const pd=(x,z)=>Math.hypot(player.pos.x-x,player.pos.z-z);
 const ed=a=>{const v=a.g?a.g.getWorldPosition(new THREE.Vector3()):new THREE.Vector3(a.x,a.y,a.z);return Math.hypot(player.pos.x-v.x,player.pos.z-v.z)+Math.max(0,Math.abs(player.pos.y-v.y)-1.5);};
 function tagSprite(name,color){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.font='800 34px Nunito, system-ui, sans-serif';const w=Math.min(250,g.measureText(name).width+28);
@@ -2521,7 +2524,7 @@ const TT={
 const touch2=()=>touchMode?'Toque em Ação':'Aperte E (ou clique)';
 // lugar seguro para teleportar (atalho Shift+N): chão firme, sem parede e, se der, fora d'água
 function safeSpot(x,z,yh){let wet=null;for(let r=0;r<=7;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const X=x+dx,Z=z+dz;if(X<1||Z<1||X>WX-1||Z>WZ-1)continue;
-  const y=groundAt(X,Z,yh??WY-3);if(isSolid(getW(Math.floor(X),y,Math.floor(Z)))||isSolid(getW(Math.floor(X),y+1,Math.floor(Z))))continue;if(y>=waterLevelAt(X,Z,y)-.3)return [X,y,Z];if(!wet)wet=[X,y,Z];}return wet||[x,groundAt(x,z,yh??WY-3),z];}
+  const y=yh!=null?groundAt(X,Z,yh):floorAt(X,Z);if(isSolid(getW(Math.floor(X),y,Math.floor(Z)))||isSolid(getW(Math.floor(X),y+1,Math.floor(Z))))continue;if(y>=waterLevelAt(X,Z,y)-.3)return [X,y,Z];if(!wet)wet=[X,y,Z];}return wet||[x,yh!=null?groundAt(x,z,yh):floorAt(x,z),z];}
 function tp2(a){const v=a.g.getWorldPosition(new THREE.Vector3());const s=safeSpot(v.x+1.6,v.z+1.6,v.y+2);tp(s[0],s[2],null,s[1]);}
 function tp3(x,z){const s=safeSpot(x,z);tp(s[0],s[2],null,s[1]);}
 // tira árvores do caminho de pessoas, objetos e tarefas
@@ -2879,7 +2882,7 @@ const MP={on:false,host:false,code:'',name:'Jogador',id:'',peers:new Map(),conns
   const m=location.hash.match(/sala=((?:1[0-5]|[1-9])[A-Za-z]{4})/);let pend=null;try{pend=sessionStorage.getItem('cc_join');sessionStorage.removeItem('cc_join');}catch(e){}
   if(m||pend){$('mpPanel').hidden=false;$('title').classList.add('mp');$('mpCode').value=(pend||m[1]).toUpperCase();$('title').hidden=false;$('story').hidden=true;if(pend)join();else st('Escreva seu apelido e toque em Entrar.');}
 }
-window.__game={markers,isSolid,groundAt,B,Q,qSkip,dlgAuto,DLG,MEMO,PROG,get LEVEL(){return LEVEL},PHASE,NEW,get night(){return night},get waterY(){return waterY},openSelect,phOpen,lvOpen,goPhase,oldLevelNow,get curLv(){return curLv},get ffTo(){return ffTo},get doneShown(){return doneShown},spawn:SPAWN,MP,h:(x,z)=>heights[z*WX+x],THREE,scene,plantMat,blockMat,player,people,workers,partU,get stage(){return stage},skipStage,setStart:()=>$('btnStart').click(),raycast,renderer,camera,enableTouch,animals,ghosts,spots,get diff(){return diff},get daniel(){return {stage,ghosts:ghosts.size,prayN,needPray,lawT,night,tame:dLions.filter(a=>a.tame).length,lions:dLions.length,kingCame,py:player.pos.y}},get david(){return {stage,ghosts:ghosts.size,sheep:sheep.length,inPen:sheep.filter(a=>a.state==='pen').length,lionHits,stones,thrown,shots:shots.length,gol:gol&&[gol.x,gol.y,gol.z]}},get info(){return {stage,buildStage,building,ghosts:ghosts.size,queue:buildQueue.length,tar,wheat,berry,animalsInside,fs,birdT,waterY,arkDY,spots:spots.size,planks,fed:fed.size,floodT};},noahAction,placeBlock,breakBlock,getW,ARK};
+window.__game={markers,isSolid,groundAt,floorAt,B,Q,qSkip,dlgAuto,DLG,MEMO,PROG,get LEVEL(){return LEVEL},PHASE,NEW,get night(){return night},get waterY(){return waterY},openSelect,phOpen,lvOpen,goPhase,oldLevelNow,get curLv(){return curLv},get ffTo(){return ffTo},get doneShown(){return doneShown},spawn:SPAWN,MP,h:(x,z)=>heights[z*WX+x],THREE,scene,plantMat,blockMat,player,people,workers,partU,get stage(){return stage},skipStage,setStart:()=>$('btnStart').click(),raycast,renderer,camera,enableTouch,animals,ghosts,spots,get diff(){return diff},get daniel(){return {stage,ghosts:ghosts.size,prayN,needPray,lawT,night,tame:dLions.filter(a=>a.tame).length,lions:dLions.length,kingCame,py:player.pos.y}},get david(){return {stage,ghosts:ghosts.size,sheep:sheep.length,inPen:sheep.filter(a=>a.state==='pen').length,lionHits,stones,thrown,shots:shots.length,gol:gol&&[gol.x,gol.y,gol.z]}},get info(){return {stage,buildStage,building,ghosts:ghosts.size,queue:buildQueue.length,tar,wheat,berry,animalsInside,fs,birdT,waterY,arkDY,spots:spots.size,planks,fed:fed.size,floodT};},noahAction,placeBlock,breakBlock,getW,ARK};
 frame();
 </script>
 
