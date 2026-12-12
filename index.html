@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0d1726"><meta name="description" content="Jogo de blocos em 3D com 15 histórias da Bíblia."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0d1726"><meta name="description" content="Jogo de blocos em 3D com 21 histórias da Bíblia, de Gênesis ao Apocalipse."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
 <title>Cubos da Criação</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -279,7 +279,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 
 /* =========================================================
-   Cubos da Criação — 15 fases em ordem cronológica, 3 níveis cada — v8
+   Cubos da Criação — 21 fases em ordem cronológica, 3 níveis cada — v9
    ========================================================= */
 
 // ---------- utilidades ----------
@@ -297,7 +297,7 @@ function fbm(x,z,s,o=4){let sum=0,amp=1,f=1,n=0;for(let i=0;i<o;i++){sum+=vnoise
 // ---------- fases ----------
 // progresso salvo: {d:{fase:[n1,n2,n3]}, all: liberado pelos pais, last:[fase,nível]}
 const PROG=(()=>{let p=null;try{p=JSON.parse(localStorage.getItem('cc_prog')||'null');}catch(e){}if(!p||typeof p!=='object'||!p.d||typeof p.d!=='object'||Array.isArray(p.d))p={d:{},all:false,last:null};return p;})();
-const [PHASE,LEVEL]=(()=>{const m=location.hash.match(/fase(1[0-5]|[1-9])(?:n([123]))?/);if(m)return [+m[1],m[2]?+m[2]:1];const l=PROG.last;if(Array.isArray(l)&&l[0]>=1&&l[0]<=15&&l[1]>=1&&l[1]<=3)return [l[0]|0,l[1]|0];return [6,1];})();
+const [PHASE,LEVEL]=(()=>{const m=location.hash.match(/fase(2[01]|1[0-9]|[1-9])(?:n([123]))?/);if(m)return [+m[1],m[2]?+m[2]:1];const l=PROG.last;if(Array.isArray(l)&&l[0]>=1&&l[0]<=21&&l[1]>=1&&l[1]<=3)return [l[0]|0,l[1]|0];return [6,1];})();
 const BRICKY=PHASE===2||PHASE===5;
 const PHASES={
  1:{name:'A Arca de Noé',title:'Noé, construa a arca!',
@@ -327,7 +327,7 @@ const PHASES={
     doneTitle:'Deus fechou a boca dos leões!',doneParas:['Daniel passou a noite inteira na cova, e os leões não lhe fizeram nenhum mal, porque ele confiou no seu Deus.','O rei Dario ficou muito feliz e escreveu para todos os povos: “O Deus de Daniel é o Deus vivo. Ele livra e salva, e o seu reino não tem fim.”'],doneRef:'Daniel 6.22-27',stat:'Tijolos feitos'},
 };
 // ---------- ordem cronológica, ícones e resumos de todas as fases ----------
-const CHRONO=[6,1,2,7,8,9,3,10,11,4,13,5,12,14,15];
+const CHRONO=[6,1,2,7,8,9,3,10,11,4,13,5,12,14,16,15,17,18,19,20,21];
 const dispN=p=>CHRONO.indexOf(p)+1;
 Object.assign(PHASES[1],{icon:'🌈',sum:'Construa a arca, junte os animais e veja a promessa do arco-íris.'});
 Object.assign(PHASES[2],{icon:'🧱',sum:'Tijolos, uma torre alta demais e línguas misturadas.'});
@@ -343,7 +343,13 @@ const PH_NEW={6:['A Criação do Mundo','🌍','Luz, céu, mar, plantas, estrela
   12:['Ester, a Rainha Corajosa','👑','O palácio, uma decisão corajosa e o banquete.','Ester 2 a 9'],
   13:['Jonas e o Grande Peixe','🐋','Tempestade no mar, o fundo do oceano e a compaixão de Deus.','Jonas 1 a 4'],
   14:['O Nascimento de Jesus','⭐','A viagem a Belém, a manjedoura, os pastores e os magos.','Lucas 2; Mateus 2'],
-  15:['As Parábolas de Jesus','🐑','O bom samaritano, a ovelha perdida e o filho pródigo.','Lucas 10 e 15']};
+  15:['As Parábolas de Jesus','🐑','O bom samaritano, a ovelha perdida e o filho pródigo.','Lucas 10 e 15'],
+  16:['Milagres na Galileia','🐟','A rede cheia, os pães e os peixes e a tempestade que obedece.','Lucas 5; João 6; Marcos 4'],
+  17:['Jesus em Jericó','🌳','O cego Bartimeu e Zaqueu, o homem que subiu na árvore.','Marcos 10; Lucas 19'],
+  18:['Jesus Vive! A Páscoa','✝️','Ramos de palmeira, a última ceia e o túmulo vazio.','Mateus 21; Lucas 22; João 20'],
+  19:['Pentecostes e a Igreja','🔥','Jesus sobe ao céu, o Espírito Santo chega e a igreja reparte tudo.','Atos 1 a 3'],
+  20:['Paulo e o Naufrágio','⚓','Uma viagem de navio, a tempestade e a ilha de Malta.','Atos 27 e 28'],
+  21:['Céu Novo e Terra Nova','👑','João em Patmos, a cidade santa e o rio da vida.','Apocalipse 1, 21 e 22']};
 for(const k in PH_NEW){const [name,icon,sum,ref]=PH_NEW[k];PHASES[k]={name,icon,sum,ref,title:name,paras:[],steps:[],btn:'Começar',tip:'',doneTitle:'',doneParas:[],doneRef:'',stat:'Tarefas feitas'};}
 // níveis das fases 1 a 5 (cada nível começa numa etapa da história)
 const OLDLV={
@@ -1155,6 +1161,443 @@ NPH[15]={hero:[0x3f7f5a,0xd8c08a,0xc68a5a,0x2a1a10,true],trees:34,
     ],
     done:{title:'Perdido e encontrado',paras:['O pai não esperou desculpas perfeitas: correu, abraçou e fez festa. Assim é o amor de Deus por quem volta para ele.','Perdoar e se reconciliar com os irmãos deixa a casa cheia de alegria.'],ref:'Lucas 15.11-32',reward:'Selo do Abraço',icon:'🤗'}},
   ]};
+
+// ============ FASES 16 a 21: de Jesus na Galileia até o Apocalipse ============
+LOOK.jesus={tunic:0xf3efe4,sash:0xb5523b,skin:0xc68a5a,hair:0x3a2616,beard:true};
+LOOK.pedro={tunic:0x6a5a8a,sash:0xd8c08a,skin:0xc68a5a,hair:0x6a6a6a,beard:true};
+LOOK.paulo={tunic:0x7a3a2a,sash:0xd8c08a,skin:0xc68a5a,hair:0x3a2616,beard:true};
+// barco de madeira simples (casco, convés e mastro opcional)
+function boatAt(x0,x1,cz,dk,o={}){for(let x=x0;x<=x1;x++){const e=Math.min(x-x0,x1-x);const w=e<2?1:2;for(let y=dk-5;y<=dk+1;y++){const ww=y===dk-5?Math.min(1,w):w;
+  for(let z=Math.round(cz-ww);z<=Math.round(cz+ww);z++){const edge=Math.abs(z-cz)===ww||x===x0||x===x1||y===dk-5;if(y===dk&&!edge)WB.P(x,y,z,B.PLANK);else if(edge&&(y<=dk||Math.abs(z-cz)===ww))WB.P(x,y,z,y===dk+1?B.PLANK:B.HULL);}}}
+  if(o.mast){const mx=Math.round((x0+x1)/2);WB.fill(mx,dk+1,cz,mx,dk+7,cz,B.LOG);WB.fill(mx,dk+3,cz-2,mx,dk+6,cz+2,B.LINEN);}
+  if(o.gap!=null){setW(o.gap,dk+1,cz+(o.side||2),0);protectedSet.delete(key(o.gap,dk+1,cz+(o.side||2)));}}
+const JX=(o={})=>({...LOOK.jesus,name:'Jesus',...o});
+
+// ----------------------------- FASE 16: MILAGRES NA GALILEIA -----------------------------
+NPH[16]={hero:[0x5a7a9a,0xd8c08a,0xc68a5a,0x3a2616,true],trees:40,
+  terrain(x,z,h,L){let H=plainH(x,z,19,1.6)+Math.max(0,fbm(x/22,z/22,7)-.6)*8;H=flatR(H,x,z,10,38,44,60,18,4);H=flatR(H,x,z,14,8,42,28,21,6);
+    const b=sR(x,z,52,26,90,74);H=lerp(8,H,smooth(0,6,b));return H;},
+  top(x,z,h,top){if(top===B.GRASS&&h<=17)return B.SAND;},
+  noTree:(x,z)=>x>34||(x>12&&x<44&&z>6&&z<30)||(z>40&&z<58),
+  build(L){WB.house(12,40,5,5,{door:'e'});WB.house(12,52,5,5,{door:'e'});WB.house(20,38,4,4,{door:'s'});WB.house(22,56,5,4,{door:'n'});
+    WB.path([[18,48],[46,48]],1);WB.path([[26,46],[28,28]],1);
+    WB.fill(46,18,48,53,18,50,B.PLANK);for(const x of [47,50,53])for(const z of [48,50])WB.fill(x,9,z,x,17,z,B.LOG);
+    boatAt(54,64,49,18,{mast:true});boatAt(56,64,60,18);
+    for(const [x,z] of [[8,30],[30,64],[40,66],[10,66]])WB.palm(x,z,5);},
+  levels:[
+   {name:'A pesca maravilhosa',title:'Jogue a rede!',spawn:[30.5,48.5,-Math.PI/2],
+    intro:['Jesus estava na beira do mar da Galileia, e muita gente queria ouvi-lo. Perto dali, os pescadores lavavam as redes depois de uma noite inteira sem pegar nada.','Você é Simão Pedro, o pescador. Ajude Jesus e veja o que acontece quando obedecemos.'],
+    ref:'Lucas 5.1-11',steps:['<b>Ouça Jesus</b> e <b>lave as redes</b>.','Leve o barco e <b>jogue a rede</b>.','<b>Puxe a rede</b>, chame os amigos e <b>separe os peixes</b>.'],
+    setup(){npc('jesus',JX({x:42.5,z:45.5,yaw:-Math.PI/2}));for(let i=0;i<5;i++)npc('cr'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i+1)),x:36+(i%3)*1.4,z:43.5+Math.floor(i/3)*1.5,yaw:-Math.PI/2,name:''});
+      npc('andre',{...LOOK.homem(3),x:44.5,z:53,name:'André'});npc('tiago',{...LOOK.homem(5),x:40.5,z:57,name:'Tiago'});npc('joao',{...LOOK.homem(7),beard:false,x:42.5,z:58,name:'João'});
+      for(const [x,z] of [[43.5,53.5],[41.5,55],[45.5,55.5]])prop(null,'rede',x,z,{still:true,shine:false});},
+    tasks:()=>[
+     T.talk('jesus',[['','Jesus subiu no barco de Simão e ensinou o povo dali, um pouco afastado da praia.','Lucas 5.3'],['Jesus','Simão, leve o barco para a parte funda e joguem as redes para pescar.','Lucas 5.4']],{title:'Ouça Jesus'}),
+     T.talk('andre',[['André','Simão, trabalhamos a noite inteira e não pegamos nada!','Lucas 5.5'],['André','Vamos pelo menos lavar as redes antes.']],{title:'Fale com André, seu irmão'}),
+     T.act({pts:[[43.5,53.5],[41.5,55],[45.5,55.5]],r:2.8,title:'Lave as redes',text:()=>`Chegue perto de cada rede e ${KE()} para lavá-la.`,onAct(t,n,i){const p=t.pts[i];burstAt(p[0],gy(p[0],p[1])+.4,p[1],0x9ad0ff);}}),
+     T.quiz([{who:'Simão',q:'Jesus mandou jogar a rede de novo. O que Simão respondeu?',opts:['“Não vou, estou cansado.”','“Mestre, já que o senhor está mandando, vou jogar as redes.”','“Amanhã eu vejo.”'],ok:1,yes:'Isso! Simão obedeceu, mesmo cansado.',yref:'Lucas 5.5'}],{title:'O que fazer?'}),
+     T.go(58.5,49,{y:19,r:2.6,title:'Suba no barco',text:'Vá pelo cais de madeira até o barco com a vela.',then(){walk('jesus',[[46,47],[52,49],[56.5,49.6]],2.6);walk('andre',[[46,51],[52,49],[60.5,49.5]],2.6);}}),
+     T.act({x:61.5,z:50.5,y:19,r:3,title:'Jogue a rede',text:()=>`Vá até a beira do barco e ${KE()} para jogar a rede na água funda.`,onAct(){sfx.splash&&sfx.splash();burstAt(62,15.5,52,0x9ad0ff);for(let i=0;i<6;i++)swimmer('px'+i,'peixe',{x:62+Math.random()*3,z:52+Math.random()*3,y:14,r:.8+Math.random(),sp:1+Math.random(),color:[0x3a8fd0,0xc0c0c0,0xe0a040][i%3]});}}),
+     T.rhythm({need:NEED(7),per:1,title:'Puxe a rede!',text:()=>`A rede está tão cheia que quase arrebenta! ${touch2()} quando a bolinha passar pelo meio dourado.`,start(){toast('Pegaram tantos peixes que as redes começaram a se rasgar!','Lucas 5.6',5);},onHit(t,n){sfx.pick();if(n%2===0)burstAt(61.5,16,51,0x9ad0ff);}}),
+     T.go(45.5,52.5,{r:3,title:'Chame os amigos',text:'Volte pelo cais até a praia para chamar Tiago e João.',then(){toast('Eles fizeram sinal aos companheiros do outro barco para virem ajudar.','Lucas 5.7',5);}}),
+     T.inspect(['tiago','joao'],{title:'Chame Tiago e João',text:()=>`Chegue perto de cada amigo e ${KE()}.`,bubble:'Estamos indo ajudar!'}),
+     T.sort(Array.from({length:NEED(9)},(_,i)=>[47.5+(i%3)*1.2,44.5+Math.floor(i/3)*1.1,i%3,'peixe']),[[38.5,51.5,0,0x3a8fd0],[38.5,54.5,1,0xc0c0c0],[38.5,57.5,2,0xe0a040]],
+       {title:'Separe os peixes',text:'Pegue um peixe de cada vez e leve até a bandeira da mesma cor (adaptação do jogo).',names:['o peixe azul','o peixe prateado','o peixe dourado'],tint:[0x3a8fd0,0xc0c0c0,0xe0a040],okMsg:'Peixe no cesto certo!'}),
+     T.talk('jesus',[['Simão','Senhor, afaste-se de mim, porque eu sou um pecador!','Lucas 5.8'],['Jesus','Não tenha medo. De agora em diante você vai pescar pessoas.','Lucas 5.10'],['','Eles levaram os barcos para a praia, deixaram tudo e seguiram Jesus.','Lucas 5.11']],{title:'Fale com Jesus'}),
+    ],
+    done:{title:'Obedecer vale a pena',paras:['Simão estava cansado, mas confiou na palavra de Jesus. E as redes ficaram cheias!','Quando seguimos Jesus, ele nos chama para ajudar outras pessoas a conhecer o amor de Deus.'],ref:'Lucas 5.1-11',reward:'Selo da Rede Cheia',icon:'🐟'}},
+   {name:'Os pães e os peixes',title:'Comida para todos',spawn:[27.5,33.5,0],
+    intro:['Uma multidão seguiu Jesus até um monte perto do mar. Era tarde, e todos estavam com fome.','Ajude os discípulos: descubra quem tem comida e veja o que Jesus faz com um lanche pequeno.'],
+    ref:'João 6.1-14; Marcos 6.39-43',steps:['<b>Fale com Jesus</b> e <b>procure comida</b> na multidão.','<b>Ache o menino</b> e leve o lanche a Jesus.','Organize o povo, <b>distribua</b> e <b>recolha o que sobrou</b>.'],
+    setup(){npc('jesus',JX({x:28.5,z:16.5}));npc('filipe',{...LOOK.homem(2),x:31,z:19,name:'Filipe'});npc('andre',{...LOOK.homem(3),x:25.5,z:19.5,name:'André'});
+      const sp=[[18,12],[21,24],[34,12],[38,22],[16,20],[40,14],[24,26],[36,27],[19,15],[33,24]];sp.forEach(([x,z],i)=>npc('g'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i+2)),x:x+.5,z:z+.5,name:''}));
+      npc('menino',{...LOOK.homem(4),beard:false,child:true,x:39.5,z:25.5,name:'Menino'});},
+    tasks:()=>[
+     T.talk('jesus',[['Jesus','Filipe, onde vamos comprar pão para toda essa gente comer?','João 6.5'],['Filipe','Nem com muito dinheiro daria para cada um comer um pedacinho!','João 6.7'],['Jesus','Vão ver quanta comida vocês têm.']],{title:'Fale com Jesus'}),
+     T.inspect(['g0','g1','g2','g3','g4','g5'].slice(0,NEED(4)),{title:'Procure comida',text:()=>`Pergunte às pessoas: chegue perto e ${KE()}.`,bubble:(id,n)=>['Não trouxe nada…','Estou com fome!','Também não tenho.','Acabou o meu lanche.','Não tenho nada.','Ouvi falar de um menino…'][n-1],decoys:{menino:'Eu tenho um lanchinho! (Fale com André primeiro.)'}}),
+     T.talk('andre',[['André','Aqui está um menino com cinco pães de cevada e dois peixinhos.','João 6.9'],['André','Mas o que é isso para tanta gente?','João 6.9']],{title:'Fale com André'}),
+     T.talk('menino',[['Menino','Pode levar o meu lanche para Jesus!'],['','O menino entregou os cinco pães e os dois peixes.']],{title:'Fale com o menino',text:'O menino está no fundo do monte, a sudeste.',then(){carryOn('cesto');}}),
+     T.talk('jesus',[['Jesus','Obrigado! Façam o povo sentar na grama.','João 6.10']],{title:'Leve o lanche a Jesus',then(){carryOff();}}),
+     T.visit([[20.5,12.5,'Este grupo pode sentar aqui!'],[37.5,13.5,'Outro grupo sentado!'],[20.5,24.5,'Mais um grupo!'],[37.5,25.5,'Todos sentados em grupos!','Marcos 6.39-40']],{title:'Organize os grupos',text:'Vá até cada marca para o povo sentar em grupos na grama verde.',r:3.6}),
+     T.scene(6,[[0,'Jesus pegou os pães, deu graças a Deus e repartiu. Fez o mesmo com os peixes.','João 6.11'],[3,()=>{burstAt(28.5,gy(28.5,16.5)+1.5,16.5,0xffe08a);sfx.chime();Q.inv.pao=20;}]],{title:'Jesus dá graças',text:'Veja o que Jesus faz.'}),
+     T.inspect(['g0','g1','g2','g3','g4','g5','g6','g7','g8','g9'].slice(0,NEED(7)),{kind:'pao',title:'Distribua a comida',text:()=>`Leve pão e peixe a cada pessoa: chegue perto e ${KE()}. Nunca acaba!`,bubble:(id,n)=>['Obrigado!','Que delícia!','Tem para todos!','Que milagre!','Estou satisfeito!','Obrigada!','Glória a Deus!','Hmm, que bom!','Sobrou até!','Muito obrigada!'][n-1],start(){Q.inv.pao=20;carryOn('pao');},then(){carryOff();}}),
+     T.collect('pao',[[19.5,14.5],[23.5,22.5],[33.5,14.5],[37.5,19.5],[17.5,22.5],[30.5,26.5],[41.5,16.5],[26.5,11.5],[22.5,18.5],[35.5,23.5],[39.5,11.5],[16.5,16.5]].slice(0,NEED(8)),{title:'Recolha o que sobrou',text:'Jesus disse: “Recolham os pedaços que sobraram, para que nada se perca.” Pegue os pedaços na grama.',start(){toast('Recolham os pedaços que sobraram, para que nada se perca.','João 6.12',5);}}),
+     T.quiz([{q:'Quantos cestos ficaram cheios com os pedaços que sobraram?',opts:['Dois','Doze','Nenhum'],ok:1,yes:'Isso! Doze cestos cheios, e todos comeram até ficar satisfeitos.',yref:'João 6.13'},
+       ...(diff>1?[{q:'O que o menino tinha?',opts:['Cinco pães e dois peixes','Dez bolos','Uma cesta de frutas'],ok:0,yes:'Isso! Um lanche pequeno nas mãos de Jesus alimentou milhares.',yref:'João 6.9'}]:[])],{title:'Pense na história'}),
+    ],
+    done:{title:'Repartir faz milagres',paras:['O menino deu o pouco que tinha, e Jesus alimentou cerca de cinco mil homens, além das mulheres e crianças.','Quando entregamos o que temos a Jesus, ele pode fazer muito mais do que imaginamos.'],ref:'João 6.1-14',reward:'Selo dos Doze Cestos',icon:'🧺'}},
+   {name:'Jesus acalma a tempestade',title:'Até o vento obedece',spawn:[40.5,47.5,-Math.PI/2],
+    intro:['À tarde, Jesus disse aos discípulos: “Vamos para o outro lado do lago.” Eles entraram no barco, e Jesus, cansado, dormiu na parte de trás.','No meio do lago veio uma forte tempestade. Ajude no barco e veja o poder de Jesus. Não precisa ter medo!'],
+    ref:'Marcos 4.35-41',steps:['<b>Prepare o barco</b> e <b>suba</b> com Jesus.','Na tempestade, <b>tire a água</b> do barco e <b>segure as cordas</b>.','<b>Acorde Jesus</b> e veja o mar se acalmar.'],
+    setup(){npc('jesus',JX({x:42.5,z:46.5}));npc('pedro',{...LOOK.pedro,x:44.5,z:50.5,name:'Pedro'});npc('joao',{...LOOK.homem(7),beard:false,x:43.5,z:52.5,name:'João'});},
+    tasks:()=>[
+     T.talk('jesus',[['Jesus','Vamos para o outro lado do lago.','Marcos 4.35']],{title:'Ouça Jesus'}),
+     T.collect('jarro',[[38.5,52.5],[40.5,54.5,null,'rede'],[36.5,50.5,null,'pao'],[42.5,55.5,null,'balde']],{title:'Prepare a viagem',text:'Junte água, a rede, o pão e o balde na praia. É só passar por cima.'}),
+     T.go(58.5,49,{y:19,r:2.6,title:'Suba no barco',text:'Vá pelo cais até o barco com a vela.',then(){const j=ent('jesus');j.x=55.5;j.z=49;j.y=19;j.g.position.set(55.5,19,49);j.lie=true;j.g.rotation.x=-Math.PI/2;j.g.position.y=19.25;
+       const p=ent('pedro');p.x=61.5;p.z=48.4;p.y=19;p.g.position.set(61.5,19,48.4);const jo=ent('joao');jo.x=60.5;jo.z=50.2;jo.y=19;jo.g.position.set(60.5,19,50.2);}}),
+     T.scene(6,[[0,()=>{stormTo(1);}],[.4,'Veio uma ventania muito forte, e as ondas batiam no barco, que estava se enchendo de água.','Marcos 4.37'],[3.5,'E Jesus estava dormindo na parte de trás do barco, com a cabeça num travesseiro.','Marcos 4.38']],{title:'A tempestade!',text:'Segure firme!'}),
+     T.act({pts:[[57.5,48.6,19],[59.5,50.4,19],[61.5,48.6,19],[63,49.5,19]].slice(0,NEED(3)+(diff===3?1:0)),r:2.2,title:'Tire a água do barco',text:()=>`Vá até cada poça e ${KE()} para jogar a água fora com o balde.`,onAct(t,n,i){const p=t.pts[i];burstAt(p[0],19.5,p[1],0x9ad0ff);}}),
+     T.rhythm({need:NEED(5),per:.95,title:'Segure as cordas!',text:()=>`Ajude Pedro a segurar a vela. ${touch2()} no ritmo!`,onHit(){sfx.pick();}}),
+     T.talk('jesus',[['Discípulos','Mestre, o senhor não se importa que a gente afunde?','Marcos 4.38'],['','Jesus se levantou, falou firme com o vento e disse ao mar: “Silêncio! Fique quieto!”','Marcos 4.39']],{title:'Acorde Jesus',r:3.2,text:'Jesus está dormindo na parte de trás do barco.',then(){const j=ent('jesus');j.lie=false;j.g.rotation.x=0;j.g.position.y=19;stormTo(0);flash=.4;}}),
+     T.scene(5,[[0,'O vento parou, e tudo ficou muito calmo.','Marcos 4.39'],[2.5,'Os discípulos se perguntavam: “Quem é este, que até o vento e o mar obedecem?”','Marcos 4.41']],{title:'Calmaria',text:'Que silêncio!'}),
+     T.quiz([{who:'Jesus',q:'Jesus perguntou: “Por que vocês estão com tanto medo?” O que ele queria ensinar?',opts:['Que devemos confiar nele, mesmo nas tempestades','Que nunca devemos viajar de barco','Que o vento é mais forte'],ok:0,yes:'Isso! Jesus está com a gente nas horas difíceis.',yref:'Marcos 4.40'},
+       ...(diff===3?[{q:'Onde Jesus estava durante a tempestade?',opts:['Na praia','Dormindo na parte de trás do barco','Nadando'],ok:1,yes:'Isso! Ele estava no barco com eles o tempo todo.',yref:'Marcos 4.38'}]:[])],{title:'Pense na história'}),
+    ],
+    done:{title:'Jesus está no barco',paras:['A tempestade era grande, mas Jesus era maior. Com uma palavra, o vento e o mar obedeceram.','Quando tivermos medo, podemos lembrar: Jesus está com a gente.'],ref:'Marcos 4.35-41',reward:'Selo da Calmaria',icon:'⛵'}},
+  ]};
+
+// ----------------------------- FASE 17: JESUS EM JERICÓ (BARTIMEU E ZAQUEU) -----------------------------
+NPH[17]={hero:[0x8a6a3a,0xf2c14e,0xc68a5a,0x2a1a10,true],trees:24,
+  terrain(x,z,h,L){let H=plainH(x,z,19,1.4)+Math.max(0,fbm(x/24,z/24,17)-.58)*10;H=flatR(H,x,z,6,38,90,54,19,5);H=flatR(H,x,z,50,26,88,70,19,4);return H;},
+  top(x,z,h,top){if(top===B.GRASS&&hash2(x,z,5)<.3&&h<=20)return B.SAND;},
+  noTree:(x,z)=>(z>36&&z<56)||(x>48&&z>24&&z<72),
+  build(L){WB.path([[6,46],[90,46]],1);
+    for(const [x,z,w,d,dr] of [[52,38,5,5,'s'],[60,37,5,6,'s'],[76,37,6,6,'s'],[54,52,5,5,'n'],[78,52,5,6,'n'],[84,40,4,4,'s']])WB.house(x,z,w,d,{door:dr});
+    WB.house(64,52,8,7,{door:'n',h:4,wall:B.TILE,post:B.GOLD});
+    // sicômoro grande, com galho para subir
+    const tx=46,tz=41,ty=WB.H(tx,tz)+1;WB.fill(tx,ty,tz,tx,ty+8,tz,B.LOG);WB.fill(tx-1,ty+4,tz-1,tx+1,ty+4,tz+1,B.PLANK);
+    for(let dy=6;dy<=9;dy++){const r=dy===9?2:3;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(dx*dx+dz*dz>r*r+1)continue;const X=tx+dx,Z=tz+dz,Y=ty+dy;if(!getW(X,Y,Z))WB.P(X,Y,Z,B.LEAVES);}}
+    for(const [x,z] of [[30,40],[36,54],[90,36],[90,58],[20,58],[12,36]])WB.palm(x,z,6);
+    for(const [x,z] of [[58,46],[70,44],[82,47]]){const y=WB.H(x,z)+1;WB.P(x,y,z,B.PLANK);WB.P(x+1,y,z,B.PLANK);}},
+  levels:[
+   {name:'O cego Bartimeu',title:'Jesus, tenha compaixão!',spawn:[14.5,46.5,-Math.PI/2],
+    intro:['Jesus estava chegando perto de Jericó. Na beira da estrada, um homem cego chamado Bartimeu pedia ajuda.','Quando ouviu que Jesus estava passando, ele gritou ainda mais alto. Ajude Bartimeu a chegar até Jesus!'],
+    ref:'Marcos 10.46-52; Lucas 18.35-43',steps:['<b>Fale com Bartimeu</b> na beira da estrada.','<b>Abra caminho</b> na multidão.','<b>Leve Bartimeu</b> até Jesus.'],
+    setup(){npc('bart',{...LOOK.homem(6),tunic:0x7a6a5a,x:24.5,z:49,yaw:Math.PI,name:'Bartimeu'});npc('jesus',JX({x:44.5,z:46.5,yaw:Math.PI/2}));
+      for(let i=0;i<6;i++)npc('m'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i)),x:32+(i%3)*2,z:44.5+Math.floor(i/3)*3,yaw:Math.PI/2,name:''});prop('capa','pano',25.5,49.5,{still:true,shine:false});},
+    tasks:()=>[
+     T.talk('bart',[['Bartimeu','O que é esse barulho? Quem está passando?'],['Você','É Jesus de Nazaré!','Lucas 18.37'],['Bartimeu','Jesus, Filho de Davi, tenha compaixão de mim!','Marcos 10.47']],{title:'Fale com o homem na estrada'}),
+     T.inspect(['m0','m1','m2','m3','m4','m5'].slice(0,NEED(4)),{title:'Abra caminho',text:()=>`Muitos mandavam Bartimeu ficar quieto. Converse com as pessoas: chegue perto e ${KE()}.`,bubble:(id,n)=>['Está bem, pode passar!','Vamos deixar ele chegar.','Jesus vai ajudar!','Tem razão, desculpe.','Abram espaço!','Venha, Bartimeu!'][n-1],start(){toast('Muitos mandavam ele ficar quieto, mas ele gritava ainda mais.','Marcos 10.48',5);}}),
+     T.talk('jesus',[['Jesus','Chamem esse homem.','Marcos 10.49']],{title:'Fale com Jesus'}),
+     T.talk('bart',[['Você','Coragem! Levante-se, Jesus está chamando você!','Marcos 10.49'],['','Bartimeu jogou a capa para o lado, levantou-se de um pulo e foi até Jesus.','Marcos 10.50']],{title:'Chame Bartimeu',then(){const c=Q.props.find(p=>p.kind==='pano');if(c)c.g.position.x+=1;}}),
+     T.escort(['bart'],[[30,46.5],[36,46.5],[42.5,46.5]],{title:'Leve Bartimeu até Jesus',text:'Caminhe ao lado de Bartimeu pela estrada. Se você se afastar, ele espera.',speed:1.8,waitSay:'Onde você está?'}),
+     T.talk('jesus',[['Jesus','O que você quer que eu faça?','Marcos 10.51'],['Bartimeu','Mestre, quero voltar a ver!','Marcos 10.51'],['Jesus','Pode ir, a sua fé curou você.','Marcos 10.52']],{title:'Ouça Jesus',then(){flash=.6;sfx.chime();const b=ent('bart');burstAt(b.x,b.y+1.6,b.z,0xfff2c8);hop(['bart'],true);say(b,'Eu estou vendo!',4);}}),
+     T.inspect(['m0','m1','m2'],{title:'Conte a todos',text:()=>`Bartimeu seguiu Jesus louvando a Deus. Conte a novidade a três pessoas: chegue perto e ${KE()}.`,bubble:'Glória a Deus!',then(){hop(['m0','m1','m2'],true);}}),
+     T.quiz([{q:'O que Bartimeu pediu a Jesus?',opts:['Dinheiro','Voltar a ver','Uma capa nova'],ok:1,yes:'Isso! E Jesus disse: “A sua fé curou você.”',yref:'Marcos 10.51-52'}],{title:'Pense na história'}),
+    ],
+    done:{title:'A fé de Bartimeu',paras:['Mesmo com gente mandando ficar quieto, Bartimeu não desistiu de chamar Jesus. E Jesus parou para ouvir.','Jesus tem tempo para cada pessoa. Podemos chamar por ele sempre!'],ref:'Marcos 10.46-52',reward:'Selo da Luz',icon:'👁️'}},
+   {name:'Zaqueu sobe na árvore',title:'Zaqueu, desça depressa!',spawn:[70.5,46.5,Math.PI/2],
+    intro:['Em Jericó morava Zaqueu, chefe dos cobradores de impostos. Ele era rico, mas muita gente não gostava dele.','Zaqueu queria ver Jesus, mas era baixinho e a multidão não deixava. Você é Zaqueu: dê um jeito de ver Jesus!'],
+    ref:'Lucas 19.1-6',steps:['<b>Tente ver Jesus</b> no meio do povo.','<b>Suba no sicômoro</b>.','Ouça Jesus e <b>prepare a sua casa</b>.'],
+    setup(){heroColors([0xf2c14e,0x6a2a8a]);for(let i=0;i<8;i++)npc('m'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i)),x:50+(i%4)*1.2,z:44.8+Math.floor(i/4)*2.4,yaw:Math.PI/2,name:''});
+      npc('jesus',JX({x:20.5,z:46.5,yaw:-Math.PI/2}));for(let i=0;i<3;i++)npc('d'+i,{...LOOK.homem(i+2),x:18.5-i,z:47.5-i*.6,name:''});},
+    tasks:()=>[
+     T.go(53.5,46.5,{r:3,title:'Tente ver Jesus',text:'Jesus está chegando pela estrada, a oeste. Vá até a multidão.'}),
+     T.inspect(['m0','m1','m2','m3'],{title:'Peça licença',text:()=>`Peça para passar: chegue perto e ${KE()}.`,bubble:(id,n)=>['Não dá, Zaqueu!','Está muito cheio!','Você é baixinho demais!','Hmpf, cobrador de impostos…'][n-1],start(){toast('Zaqueu queria ver Jesus, mas não conseguia por causa da multidão, porque era muito baixo.','Lucas 19.3',5);}}),
+     T.go(46.5,44.5,{r:2.8,title:'Ache uma árvore alta',text:'Corra na frente, pela estrada, até o grande sicômoro.',then(){toast('Zaqueu correu na frente e subiu num sicômoro.','Lucas 19.4',5);}}),
+     T.build([],{title:'Suba no sicômoro',text:()=>`Faça degraus no tronco: mire nos lugares brilhantes e ${KC()}, ou chegue perto e ${KE()}.`,start(t){const y=WB.H(46,41)+1;t.cells=[[47,y,44,B.PLANK],[47,y+1,43,B.PLANK],[47,y+2,42,B.PLANK],[47,y+3,41,B.PLANK]];}}),
+     T.go(46.5,40.5,{r:1.8,y:WB.H(46,41)+5,title:'Suba no galho',text:'Pule de degrau em degrau até o galho largo.'}),
+     T.scene(9,[[0,()=>{walk('jesus',[[34,46.5],[45.5,45.5]],2.2);['d0','d1','d2'].forEach((id,i)=>walk(id,[[32-i,47],[43-i,46.5]],2.2));}],[.3,'Jesus vinha pela estrada…','Lucas 19.5'],[6,()=>{const j=ent('jesus');face(j,46,41);say(j,'Zaqueu!',3);}],[6.3,'Quando chegou ao lugar, Jesus olhou para cima e disse: “Zaqueu, desça depressa, porque hoje preciso ficar na sua casa.”','Lucas 19.5']],{title:'Quem vem lá?',text:'Fique no galho e olhe a estrada.'}),
+     T.go(66.5,50.5,{r:3,title:'Desça e vá para casa',text:'Zaqueu desceu depressa e recebeu Jesus com alegria. Vá até a sua casa grande, de enfeites dourados.',then(){toast('Zaqueu desceu depressa e recebeu Jesus com alegria.','Lucas 19.6',5);walk('jesus',[[56,47],[66.5,50]],2.4);}}),
+     T.collect('pao',[[58.5,47.2],[59.5,47.2,null,'uva'],[70.5,45.2,null,'fruta'],[71.5,45.2,null,'jarro'],[82.5,48.2,null,'pao'],[83.5,48.2,null,'oleo']].slice(0,NEED(5)),{title:'Prepare um banquete',text:'Pegue comida nas bancas da rua para receber Jesus na sua casa.'}),
+     T.build([],{title:'Arrume a casa',text:()=>`Estenda os tapetes na sala: mire nos lugares brilhantes e ${KC()}.`,start(t){t.cells=[];for(let x=66;x<=69;x++)for(let z=55;z<=56;z++)t.cells.push([x,WB.H(66,55)+1,z,B.CARPET]);t.cells=t.cells.slice(0,NEED(6));}}),
+    ],
+    done:{title:'Jesus quer ficar com você',paras:['Zaqueu só queria ver Jesus de longe, mas Jesus chamou Zaqueu pelo nome e foi à casa dele.','Jesus conhece cada um de nós pelo nome e quer ser nosso amigo.'],ref:'Lucas 19.1-6',reward:'Selo do Sicômoro',icon:'🌳'}},
+   {name:'Zaqueu muda de vida',title:'Hoje a salvação chegou!',spawn:[67.5,49.5,Math.PI],
+    intro:['Quando viram Jesus na casa de Zaqueu, alguns reclamaram: “Ele foi se hospedar na casa de um pecador!”','Mas Zaqueu decidiu mudar de vida. Ajude Zaqueu a cumprir o que prometeu.'],
+    ref:'Lucas 19.7-10',steps:['<b>Ouça</b> o que Zaqueu prometeu.','<b>Pegue as moedas</b> e <b>reparta</b> com os pobres.','<b>Devolva</b> o que foi cobrado a mais.'],
+    setup(){heroColors([0xf2c14e,0x6a2a8a]);npc('jesus',JX({x:67.5,z:56.5,yaw:Math.PI}));
+      for(let i=0;i<4;i++)npc('pb'+i,{...LOOK.homem(i+5),tunic:0x8a7a6a,x:[56,62,74,80][i]+.5,z:[44,47,44,47][i]+.5,name:'Pobre'});
+      for(let i=0;i<3;i++)npc('cb'+i,{...(i===1?LOOK.mulher(i):LOOK.homem(i+1)),x:[54,62,86][i]+.5,z:[56,35,44][i]+.5,name:'Vizinho'});
+      for(let i=0;i<4;i++)npc('rc'+i,{...LOOK.homem(i),x:60+i*1.3,z:49.5,yaw:0,name:''});},
+    tasks:()=>[
+     T.inspect(['rc0','rc1','rc2','rc3'],{title:'Ouça o povo',text:()=>`Chegue perto das pessoas e ${KE()} para ouvir o que dizem.`,bubble:'Ele foi à casa de um pecador!',start(){toast('Todos começaram a reclamar.','Lucas 19.7',4);}}),
+     T.talk('jesus',[['Zaqueu','Senhor, vou dar a metade dos meus bens aos pobres.','Lucas 19.8'],['Zaqueu','E se cobrei demais de alguém, vou devolver quatro vezes mais.','Lucas 19.8'],['Jesus','Hoje a salvação chegou a esta casa!','Lucas 19.9']],{title:'Fale com Jesus'}),
+     T.collect('moeda',[[65.5,54.5],[66.5,57.5],[70.5,54.5],[71.5,57.5],[68.5,53.5],[69.5,57.5],[65.5,56],[71.5,56]].slice(0,NEED(6)),{title:'Pegue as moedas',text:'Junte as moedas guardadas na sua casa.',scale:1.1}),
+     T.inspect(['pb0','pb1','pb2','pb3'].slice(0,NEED(3)),{kind:'moeda',title:'Reparta com os pobres',text:()=>`Dê moedas para cada pessoa pobre na rua: chegue perto e ${KE()}.`,bubble:'Muito obrigado, Zaqueu!',start(){Q.inv.moeda=Math.max(Q.inv.moeda||0,10);}}),
+     T.inspect(['cb0','cb1','cb2'],{kind:'moeda',title:'Devolva quatro vezes mais',text:()=>`Visite os vizinhos de quem você cobrou demais e devolva: chegue perto e ${KE()}.`,bubble:(id,n)=>['Quatro vezes mais? Obrigado!','Você mudou mesmo, Zaqueu!','Que alegria!'][n-1],start(){Q.inv.moeda=Math.max(Q.inv.moeda||0,10);}}),
+     T.memory([['🌳','Sicômoro'],['🪙','Moedas'],['🏠','Casa'],['❤️','Coração'],['👀','Ver Jesus'],['🍇','Banquete'],['🙌','Alegria'],['🛣️','Estrada']].slice(0,[4,6,8][diff-1]),{title:'Lembre da história'}),
+     T.quiz([{who:'Jesus',q:'Para que Jesus disse que veio?',opts:['Para ficar famoso','Para buscar e salvar quem estava perdido','Para ficar rico'],ok:1,yes:'Isso! Jesus veio buscar e salvar o que estava perdido.',yref:'Lucas 19.10'},
+       ...(diff>1?[{q:'Quanto Zaqueu prometeu devolver a quem ele cobrou demais?',opts:['A metade','Quatro vezes mais','Nada'],ok:1,yes:'Isso! Ele mudou de vida de verdade.',yref:'Lucas 19.8'}]:[])],{title:'Pense na história'}),
+    ],
+    done:{title:'Um coração novo',paras:['Depois de encontrar Jesus, Zaqueu ficou generoso e honesto. Ninguém mandou: o coração dele mudou.','Jesus veio buscar e salvar quem estava perdido. Ele pode mudar o nosso coração também.'],ref:'Lucas 19.1-10',reward:'Selo da Generosidade',icon:'🪙'}},
+  ]};
+
+// ----------------------------- FASE 18: JESUS VIVE! (A PÁSCOA) -----------------------------
+const TOMB={x0:10,x1:20,z0:80,z1:88};
+function tombStone(on){const l=[];for(let x=14;x<=16;x++)for(let y=20;y<=22;y++)l.push([x,y,79,on?B.STONE:0]);setBlocks(l);if(!on)for(const [x,y,z] of l)protectedSet.delete(key(x,y,z));}
+NPH[18]={hero:[0x6a7a5a,0xd8c08a,0xc68a5a,0x3a2616,true],trees:30,
+  terrain(x,z,h,L){let H=plainH(x,z,19,1.5);H=flatR(H,x,z,6,20,48,76,19,4);H=flatR(H,x,z,70,30,92,62,23,8);H=flatR(H,x,z,74,10,92,28,23,5);H=flatR(H,x,z,58,64,80,82,21,5);H=flatR(H,x,z,6,76,32,92,19,4);return H;},
+  noTree:(x,z)=>x<50||(z>40&&z<52)||(x>72&&z<30),
+  build(L){for(let z=22;z<=74;z++)if(z<45||z>47)WB.fill(46,20,z,46,24,z,B.WALL);WB.fill(46,25,44,46,25,48,B.WALL);
+    WB.path([[48,46],[90,46]],1);WB.path([[44,46],[20,46]],1);WB.path([[26,47],[16,77]],0);WB.path([[60,47],[70,68]],0);
+    WB.house(22,38,8,7,{door:'s',h:4});for(const [x,z,w,d,dr] of [[10,26,5,5,'s'],[30,26,6,5,'s'],[10,52,5,5,'n'],[30,54,6,5,'n'],[36,36,5,5,'s']])WB.house(x,z,w,d,{door:dr});
+    for(const [x,z] of [[36,49],[38,52]]){const y=WB.H(x,z)+1;WB.P(x,y,z,B.PLANK);WB.P(x+1,y,z,B.PLANK);}
+    WB.house(78,16,5,5,{door:'s'});WB.house(86,18,4,4,{door:'s'});
+    for(const [x,z] of [[60,42],[64,50],[70,42],[56,50],[52,42],[74,50],[66,42]])WB.palm(x,z,5);
+    for(const [x,z] of [[64,70],[72,74],[76,66],[62,78]])WB.oak(x,z,5,3);for(const [x,z] of [[68,70],[71,69]])WB.P(x,WB.H(x,z)+1,z,B.STONE);
+    WB.fill(TOMB.x0,20,TOMB.z0,TOMB.x1,25,TOMB.z1,B.STONE);WB.air(13,20,82,17,22,86);WB.air(15,20,80,15,21,81);WB.fill(14,20,79,16,22,79,B.STONE);
+    for(const [x,z] of [[24,82],[28,86],[8,72]])WB.oak(x,z,4,3);WB.plants(20,74,32,92,B.FLOWER_Y,.08,4);},
+  levels:[
+   {name:'Ramos de palmeira',title:'Hosana!',spawn:[84.5,46.5,Math.PI/2],
+    intro:['Jesus e os discípulos estavam chegando a Jerusalém para a festa da Páscoa. Eles pararam no monte das Oliveiras.','Jesus mandou buscar um jumentinho. Ajude a preparar a chegada do Rei que vem montado num jumentinho, como os profetas disseram.'],
+    ref:'Lucas 19.28-40; Mateus 21.1-11',steps:['<b>Busque o jumentinho</b> no povoado.','<b>Junte ramos</b> e <b>enfeite a estrada</b>.','<b>Acompanhe Jesus</b> até a cidade e cante “Hosana!”.'],
+    setup(){npc('jesus',JX({x:80.5,z:44.5,yaw:Math.PI/2}));for(let i=0;i<3;i++)npc('d'+i,{...LOOK.homem(i+2),x:82+i,z:42.5,name:i===0?'Pedro':''});
+      npc('dono',{...LOOK.homem(5),x:84.5,z:24.5,name:'Dono do jumentinho'});beast('jumento','burro',82.5,25.5,{name:'Jumentinho',scale:.85});
+      for(let i=0;i<8;i++)npc('povo'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i)),x:52+i*2.4,z:i%2?52.5:40.5,name:''});},
+    tasks:()=>[
+     T.talk('jesus',[['Jesus','Vão ao povoado ali na frente. Vocês vão encontrar um jumentinho amarrado, que ninguém nunca montou.','Lucas 19.30'],['Jesus','Se alguém perguntar por que vocês o estão desamarrando, digam: “O Senhor precisa dele.”','Lucas 19.31']],{title:'Ouça Jesus'}),
+     T.go(83.5,28.5,{r:3.5,title:'Vá ao povoado',text:'O povoado fica ao norte, subindo o monte.'}),
+     T.talk('dono',[['Dono','Por que vocês estão desamarrando o jumentinho?','Lucas 19.33'],['Você','O Senhor precisa dele.','Lucas 19.34'],['Dono','Então podem levar!']],{title:'Fale com o dono'}),
+     T.herd(['jumento'],[80.5,42.5],{title:'Leve o jumentinho',text:'Chegue perto do jumentinho para ele seguir você.',title2:'Leve o jumentinho até Jesus',joinMsg:'O jumentinho está seguindo você!'}),
+     T.act({x:80.5,z:43,r:3.5,title:'Coloque as capas',text:()=>`Os discípulos puseram as capas em cima do jumentinho. Chegue perto e ${KE()}.`,onAct(){ride('jesus','jumento',.85);toast('Jesus montou no jumentinho.','Lucas 19.35',4);}}),
+     T.collect('ramo',[[60.5,44.5],[64.5,48.5],[70.5,44.5],[56.5,48.5],[52.5,44.5],[74.5,48.5],[66.5,44.5]].slice(0,NEED(6)),{title:'Junte ramos de palmeira',text:'Pegue ramos perto das palmeiras, ao longo da estrada.',msg:'Um ramo verde!',start(){toast('Muita gente cortava ramos das árvores.','Mateus 21.8',4);}}),
+     T.build([],{title:'Enfeite a estrada',text:()=>`Estenda capas e ramos na estrada: mire nos lugares brilhantes e ${KC()}.`,start(t){t.cells=[];for(let x=56;x<=72;x+=2)t.cells.push([x,WB.H(x,46)+1,46,B.CARPET]);t.cells=t.cells.slice(0,NEED(7));}}),
+     T.escort(['jumento','d0','d1','d2'],[[74,46],[64,46],[54,46],[47.5,46]],{title:'Acompanhe Jesus',text:'Caminhe com Jesus pela estrada até a porta da cidade.',speed:2,start(){hop(['povo0','povo1','povo2','povo3','povo4','povo5','povo6','povo7'],true);}}),
+     T.rhythm({need:NEED(6),per:1,title:'Hosana!',text:()=>`O povo cantava: “Hosana! Bendito o que vem em nome do Senhor!” ${touch2()} no ritmo para cantar junto.`,start(){toast('Hosana ao Filho de Davi! Bendito o que vem em nome do Senhor!','Mateus 21.9',5);},onHit(t,n){const a=ent('povo'+(n%8));if(a)say(a,'Hosana!',2);sfx.pick();}}),
+     T.quiz([{q:'Em que animal Jesus entrou em Jerusalém?',opts:['Num cavalo de guerra','Num jumentinho','Num camelo'],ok:1,yes:'Isso! Jesus é um Rei humilde e de paz.',yref:'Zacarias 9.9; Mateus 21.5'}],{title:'Pense na história',then(){hop(['povo0','povo1','povo2','povo3','povo4','povo5','povo6','povo7'],false);}}),
+    ],
+    done:{title:'O Rei humilde',paras:['O povo recebeu Jesus com ramos, capas na estrada e gritos de “Hosana!”.','Jesus não chegou como um rei orgulhoso, mas humilde, montado num jumentinho.'],ref:'Lucas 19.28-40',reward:'Selo dos Ramos',icon:'🌿'}},
+   {name:'A última ceia',title:'Façam isto em memória de mim',spawn:[50.5,46.5,Math.PI/2],
+    intro:['Chegou a festa da Páscoa. Jesus mandou Pedro e João prepararem a ceia numa sala grande, no andar de cima de uma casa.','Siga o homem com o jarro de água, prepare a sala e sirva com amor, como Jesus ensinou.'],
+    ref:'Lucas 22.7-20; João 13.1-15',steps:['<b>Siga o homem</b> com o jarro de água.','<b>Prepare a sala</b>: comida e mesa.','<b>Sirva os amigos</b>, ouça Jesus e ore no jardim.'],
+    setup(){npc('jesus',JX({x:52.5,z:44.5,yaw:Math.PI/2}));npc('joao',{...LOOK.homem(7),beard:false,x:51,z:48.5,name:'João'});npc('hj',{...LOOK.homem(4),x:43.5,z:47,yaw:Math.PI/2,name:'Homem com o jarro'});
+      npc('dono',{...LOOK.homem(1),x:28.5,z:46.8,name:'Dono da casa'});for(let i=0;i<4;i++)npc('d'+i,{...LOOK.homem(i+2),x:50+i,z:50.5,name:i===0?'Pedro':''});},
+    tasks:()=>[
+     T.talk('jesus',[['Jesus','Vão preparar a ceia da Páscoa para nós.','Lucas 22.8'],['Jesus','Quando entrarem na cidade, vão encontrar um homem carregando um jarro de água. Sigam esse homem até a casa onde ele entrar.','Lucas 22.10']],{title:'Ouça Jesus',then(){carryOff();}}),
+     T.watch('hj',[[43.5,47],[38,47],[32,46.6],[27.2,46.3]],{title:'Siga o homem com o jarro',text:'Ande atrás dele pela cidade, sem perdê-lo de vista. Se você se afastar, ele para.',speed:1.2,far:11}),
+     T.talk('dono',[['Você','O Mestre pergunta: onde fica a sala para comer a Páscoa com os discípulos?','Lucas 22.11'],['Dono da casa','Lá em cima há uma sala grande, já arrumada. Preparem tudo ali.','Lucas 22.12']],{title:'Fale com o dono da casa'}),
+     T.collect('pao',[[35.5,50.5],[37.5,53.5,null,'uva'],[40.5,50.5,null,'jarro'],[33.5,52.5,null,'feixe']],{title:'Busque a comida',text:'Pegue pão, uvas, água e ervas nas bancas do mercado, perto da casa.'}),
+     T.build([],{title:'Arrume a mesa',text:()=>`Entre na casa e monte a mesa baixa: mire nos lugares brilhantes e ${KC()}.`,start(t){const y=WB.H(25,40)+1;t.cells=[];for(let x=24;x<=27;x++)for(let z=40;z<=41;z++)t.cells.push([x,y,z,B.PLANK]);t.cells=t.cells.slice(0,NEED(6));}}),
+     T.scene(4,[[0,()=>{const pos=[[23.5,39.5],[28.5,39.5],[23.5,42.5],[28.5,42.5],[25.5,43]];['d0','d1','d2','d3','joao'].forEach((id,i)=>{const a=ent(id);a.x=pos[i][0];a.z=pos[i][1];a.y=gy(a.x,a.z);a.g.position.set(a.x,a.y,a.z);face(a,25.5,41);});const j=ent('jesus');j.x=25.5;j.z=39.2;j.y=gy(25.5,39.2);j.g.position.set(j.x,j.y,j.z);face(j,25.5,41);}],[.3,'À noite, Jesus chegou com os doze discípulos.','Mateus 26.20']],{title:'Todos chegaram',text:'A sala está pronta.'}),
+     T.inspect(['d0','d1','d2','d3','joao'].slice(0,NEED(4)),{kind:'jarro',title:'Sirva como Jesus',text:()=>`Jesus lavou os pés dos discípulos e disse para fazermos o mesmo. Leve água e toalha a cada amigo: chegue perto e ${KE()}.`,bubble:'Obrigado por me servir!',start(){Q.inv.jarro=8;carryOn('jarro');toast('Jesus lavou os pés dos discípulos. “Eu dei o exemplo, para que vocês façam o mesmo.”','João 13.5,15',6);},then(){carryOff();}}),
+     T.scene(9,[[0,'Jesus pegou o pão, deu graças, partiu e deu a eles, dizendo: “Isto é o meu corpo, dado por vocês. Façam isto em memória de mim.”','Lucas 22.19'],[4.5,'Depois pegou o cálice e disse: “Este cálice é a nova aliança no meu sangue, derramado por vocês.”','Lucas 22.20']],{title:'A ceia',text:'Ouça Jesus.'}),
+     T.go(70.5,70.5,{r:4,title:'Vá ao jardim',text:'Depois da ceia, eles foram ao jardim do Getsêmani, no monte das Oliveiras.',start(){nightSet(.75);}}),
+     T.act({x:69.5,z:69.5,r:3.5,title:'Vigie e ore',text:()=>`Jesus pediu: “Vigiem e orem.” Fique perto das pedras e ${KE()} três vezes para orar.`,count:3,gap:1.5,lines:[['Jesus orou: “Pai, que seja feita a tua vontade, e não a minha.”','Lucas 22.42',5],['“Vigiem e orem.”','Mateus 26.41',4],['Jesus orava com todo o coração.','Lucas 22.44',4]]}),
+    ],
+    done:{title:'O maior amor',paras:['Naquela noite, Jesus foi preso. No dia seguinte, ele foi crucificado e morreu na cruz. Ele deu a sua vida por amor de nós.','O corpo de Jesus foi colocado num túmulo cavado na rocha, fechado com uma grande pedra. Mas a história não termina aqui!'],ref:'Lucas 22 e 23; João 15.13',reward:'Selo do Pão Repartido',icon:'🍞'}},
+   {name:'O túmulo vazio',title:'Ele ressuscitou!',spawn:[26.5,48.5,Math.PI],
+    intro:['No domingo bem cedo, ainda escuro, Maria Madalena e outras mulheres foram ao túmulo levando perfumes.','Elas se perguntavam: “Quem vai tirar a pedra da entrada?” Vá com elas e descubra a melhor notícia de todas!'],
+    ref:'Marcos 16.1-8; Mateus 28.1-10; João 20.1-18',steps:['<b>Junte os perfumes</b> e vá ao túmulo.','Veja a <b>pedra removida</b> e o <b>túmulo vazio</b>.','<b>Conte aos discípulos</b> e encontre Jesus!'],
+    setup(){nightSet(.7);night=.7;npc('maria',{...LOOK.mulher(2),x:24.5,z:48,name:'Maria Madalena'});npc('m2',{...LOOK.mulher(4),x:23,z:49,name:'Salomé'});
+      for(let i=0;i<5;i++)npc('d'+i,{...LOOK.homem(i+2),beard:i!==4,x:23.5+(i%3)*2.2,z:40+Math.floor(i/3)*2.5,name:i===0?'Pedro':i===4?'João':''});},
+    tasks:()=>[
+     T.talk('maria',[['Maria Madalena','Vamos levar perfumes para o corpo de Jesus, bem cedinho.','Marcos 16.1'],['Salomé','Mas quem vai tirar a pedra da entrada do túmulo?','Marcos 16.3']],{title:'Fale com Maria Madalena'}),
+     T.collect('oleo',[[14.5,32.5],[32.5,32.5],[14.5,50.5],[33.5,52.5]].slice(0,NEED(3)),{title:'Junte os perfumes',text:'Pegue os vidrinhos de perfume nas casas.'}),
+     T.escort(['maria','m2'],[[26,52],[23,62],[18,72],[15.5,77]],{title:'Vá ao túmulo',text:'Caminhe com as mulheres até o jardim do túmulo, ao sul.',speed:2.2}),
+     T.scene(9,[[0,()=>{nightSet(0);flash=.7;sfx.thud&&sfx.thud();}],[.3,'Houve um tremor de terra. Um anjo do Senhor desceu do céu e rolou a pedra da entrada.','Mateus 28.2'],[2,()=>{tombStone(false);burstAt(15.5,21,79,0xffffff);npc('anjo',{...LOOK.anjo,x:17.5,z:78,y:21,name:'Anjo',tag:false});}],
+       [4.5,'O anjo disse: “Não tenham medo! Vocês procuram Jesus? Ele não está aqui: ressuscitou, como tinha dito!”','Mateus 28.5-6']],{title:'A pedra foi removida!',text:'Olhe a entrada do túmulo.'}),
+     T.visit([[15.5,83.5,'O túmulo está vazio!','Lucas 24.3'],[14.5,85.5,'Só ficaram os panos de linho dobrados.','João 20.6-7']],{title:'Veja o túmulo vazio',text:'Entre no túmulo e veja o lugar onde ele estava.',r:1.8,start(){prop(null,'pano',14.5,85.5,{still:true,shine:false});}}),
+     T.go(26.5,46,{r:3,title:'Conte aos discípulos',text:'Vão depressa contar aos discípulos! Volte para a casa da sala de cima.',start(){toast('Vão depressa e digam aos discípulos que ele ressuscitou!','Mateus 28.7',5);}}),
+     T.inspect(['d0','d4'],{title:'Chame Pedro e João',text:()=>`Conte o que você viu: chegue perto e ${KE()}.`,bubble:(id,n)=>n===1?'Vamos lá ver!':'Vou correndo!',then(){['d0','d4'].forEach((id,i)=>walk(id,[[26.5,42.5],[26.5,45.8],[22,62],[16.5+i,77.5]],i?4.6:3.8));toast('Pedro e João correram para o túmulo. João correu mais depressa e chegou primeiro.','João 20.3-4',5);}}),
+     T.go(16.5,75.5,{r:3.5,title:'Volte ao jardim',text:'Maria voltou ao jardim do túmulo. Vá até lá.',then(){npc('jesus',JX({x:19.5,z:74.5,yaw:-Math.PI/2}));}}),
+     T.talk('jesus',[['Jesus','Maria!','João 20.16'],['Maria Madalena','Mestre!','João 20.16'],['Jesus','Vá dizer aos meus irmãos que eu estou vivo!','João 20.17']],{title:'Quem está no jardim?',text:'Alguém está perto das flores. Chegue perto.',then(){flash=.3;sfx.chime();}}),
+     T.inspect(['d1','d2','d3'],{title:'“Eu vi o Senhor!”',text:()=>`Volte à casa e conte a novidade a cada discípulo: chegue perto e ${KE()}.`,bubble:'Jesus está vivo!',start(){toast('Maria Madalena foi e disse aos discípulos: “Eu vi o Senhor!”','João 20.18',5);},then(){hop(['d1','d2','d3'],true);}}),
+     T.rhythm({need:NEED(6),per:.95,title:'Que alegria!',text:()=>`Comemore a ressurreição! ${touch2()} no ritmo.`,onHit(){sfx.pick();}}),
+     T.quiz([{q:'O que o anjo disse às mulheres?',opts:['“Ele não está aqui: ressuscitou!”','“Voltem amanhã.”','“O túmulo está trancado.”'],ok:0,yes:'Isso! Jesus venceu a morte. Ele está vivo!',yref:'Mateus 28.6'},
+       ...(diff>1?[{q:'Quem viu Jesus primeiro no jardim, segundo João?',opts:['Pedro','Maria Madalena','O rei'],ok:1,yes:'Isso! Jesus chamou Maria pelo nome.',yref:'João 20.14-16'}]:[])],{title:'Pense na história',then(){hop(['d1','d2','d3'],false);}}),
+    ],
+    done:{title:'Jesus vive!',paras:['A pedra foi removida e o túmulo ficou vazio: Jesus ressuscitou ao terceiro dia, como tinha prometido!','Essa é a melhor notícia de todas. Jesus venceu a morte e está vivo para sempre.'],ref:'Mateus 28; João 20',reward:'Selo da Ressurreição',icon:'🌅'}},
+  ]};
+
+// ----------------------------- FASE 19: PENTECOSTES E A IGREJA -----------------------------
+function flameOn(id){const a=ent(id);if(!a)return;const f=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(.18,.3,.18),new THREE.MeshBasicMaterial({color:0xffa030}));m.position.y=.15;f.add(m);
+  const m2=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,.1),new THREE.MeshBasicMaterial({color:0xfff080}));m2.position.y=.36;f.add(m2);f.add(new THREE.PointLight(0xffb040,4,4,1.5));f.position.y=2.45;a.g.add(f);}
+NPH[19]={hero:[0x4a6a9a,0xf2c14e,0xc68a5a,0x2a1a10,true],trees:26,
+  terrain(x,z,h,L){let H=plainH(x,z,19,1.5);H=flatR(H,x,z,6,22,90,82,19,4);H=flatR(H,x,z,24,2,64,16,24,6);const d=sR(x,z,36,66,44,74);H=lerp(12,H,smooth(0,3,d));return H;},
+  top(x,z,h,top){if(top===B.GRASS&&x>54&&z>28&&z<64)return B.STONE;},
+  noTree:(x,z)=>z>18,
+  build(L){WB.path([[10,46],[56,46]],1);WB.path([[40,20],[40,44]],1);
+    WB.house(18,40,8,7,{door:'e',h:4});for(const [x,z,w,d,dr] of [[8,26,5,5,'s'],[30,26,6,5,'s'],[8,56,5,5,'n'],[28,56,6,5,'n'],[44,30,5,5,'s']])WB.house(x,z,w,d,{door:dr});
+    for(let x=56;x<=86;x++)for(const z of [30,62])WB.fill(x,20,z,x,24,z,B.MARBLE);for(let z=30;z<=62;z++)for(const x of [56,86])if(!(x===56&&z>=45&&z<=47))WB.fill(x,20,z,x,24,z,B.MARBLE);
+    WB.fill(56,20,44,56,25,44,B.GOLD);WB.fill(56,20,48,56,25,48,B.GOLD);WB.fill(56,25,45,56,25,47,B.GOLD);
+    WB.house(72,40,10,10,{wall:B.MARBLE,h:7,door:'w',post:B.GOLD,roof:B.GOLD});
+    for(const [x,z] of [[30,70],[50,70],[44,78]])WB.palm(x,z,5);for(const [x,z] of [[30,8],[50,10],[58,6]])WB.oak(x,z,5,3);},
+  levels:[
+   {name:'Jesus sobe ao céu',title:'Vocês serão minhas testemunhas',spawn:[40.5,14.5,Math.PI],
+    intro:['Depois de ressuscitar, Jesus apareceu muitas vezes aos discípulos durante quarenta dias.','Agora ele vai fazer uma promessa e voltar para o Pai. Fique atento e depois espere em Jerusalém, como ele mandou.'],
+    ref:'Atos 1.1-14',steps:['<b>Ouça a promessa</b> de Jesus.','Veja Jesus <b>subir ao céu</b>.','<b>Volte a Jerusalém</b> e ore com os amigos.'],
+    setup(){npc('jesus',JX({x:44.5,z:9.5}));for(let i=0;i<5;i++)npc('d'+i,{...LOOK.homem(i+2),beard:i!==4,x:40+i*1.3,z:12.5,yaw:Math.PI,name:i===0?'Pedro':i===4?'João':''});
+      npc('maria',{...LOOK.mulher(1),veil:0x3f6fa8,x:20.5,z:42,name:'Maria, mãe de Jesus'});npc('ti',{...LOOK.homem(8),x:23.5,z:41.5,name:'Tiago'});npc('mu',{...LOOK.mulher(3),x:22,z:44.5,name:''});},
+    tasks:()=>[
+     T.talk('jesus',[['Jesus','Não saiam de Jerusalém. Esperem o que o Pai prometeu.','Atos 1.4'],['Jesus','Vocês vão receber poder quando o Espírito Santo descer sobre vocês.','Atos 1.8'],['Jesus','E serão minhas testemunhas em Jerusalém, na Judeia, em Samaria e até os confins da terra.','Atos 1.8']],{title:'Ouça Jesus'}),
+     T.scene(10,[[0,t=>{const j=ent('jesus');j.fixY=true;t.iv=setInterval(()=>{if(j.y<60){j.y+=.08;j.g.position.y=j.y;}},30);const c=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,4),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.85}));c.position.set(44.5,40,9.5);scene.add(c);t.cl=c;sfx.chime();}],
+       [.3,'Jesus foi levado para o céu enquanto eles olhavam, e uma nuvem o escondeu.','Atos 1.9'],[5,t=>{clearInterval(t.iv);const j=ent('jesus');j.g.visible=false;scene.remove(t.cl);
+         npc('an1',{...LOOK.anjo,light:false,x:42,z:10.5,name:'',tag:false});npc('an2',{...LOOK.anjo,light:false,x:47,z:10.5,name:'',tag:false});}],
+       [5.3,'Dois homens vestidos de branco disseram: “Por que vocês estão olhando para o céu? Esse mesmo Jesus vai voltar do mesmo jeito que vocês o viram subir.”','Atos 1.10-11']],{title:'Olhe para o céu',text:'Veja o que acontece.'}),
+     T.go(26.5,43.5,{r:3,title:'Volte a Jerusalém',text:'Desça o monte e vá até a casa da sala de cima, na cidade.',then(){toast('Eles voltaram para Jerusalém e subiram para a sala onde estavam hospedados.','Atos 1.12-13',5);}}),
+     T.inspect(['maria','ti','mu'],{title:'Reúna-se com os amigos',text:()=>`Cumprimente quem está na sala: chegue perto e ${KE()}.`,bubble:(id,n)=>['Que bom que você veio!','Vamos orar juntos.','Paz!'][n-1]}),
+     T.act({pts:[[20.5,41.5],[24.5,42.5],[22,45]],r:2.4,title:'Orem juntos',text:()=>`Todos oravam juntos, sem parar. Vá até cada luz e ${KE()}.`,lines:[['Eles se reuniam sempre para orar.','Atos 1.14',4],['Senhor, ensina-nos a esperar.',null,3],['Obrigado pela promessa!',null,3]],onAct(t,n,i){const p=t.pts[i];light(p[0],gy(p[0],p[1])+2,p[1],0xffe2a0,8,6);}}),
+     T.quiz([{q:'O que Jesus prometeu antes de subir ao céu?',opts:['Que eles receberiam o Espírito Santo','Que eles ficariam ricos','Que nunca mais haveria chuva'],ok:0,yes:'Isso! E eles esperaram em oração.',yref:'Atos 1.8'},
+       ...(diff>1?[{q:'O que os dois homens de branco disseram?',opts:['Que Jesus vai voltar','Que era para ir embora','Que Jesus ia dormir'],ok:0,yes:'Isso! Jesus prometeu voltar.',yref:'Atos 1.11'}]:[])],{title:'Pense na história'}),
+    ],
+    done:{title:'Uma promessa',paras:['Jesus voltou para o Pai, mas não deixou os amigos sozinhos: prometeu enviar o Espírito Santo.','E prometeu que vai voltar! Enquanto isso, podemos contar a todos sobre ele.'],ref:'Atos 1.1-14',reward:'Selo da Promessa',icon:'☁️'}},
+   {name:'Pentecostes',title:'Línguas como de fogo',spawn:[21.5,42.5,-Math.PI/2],
+    intro:['No dia da festa de Pentecostes, os discípulos estavam todos reunidos no mesmo lugar.','Muita gente de vários países estava em Jerusalém para a festa. Veja o que Deus vai fazer!'],
+    ref:'Atos 2.1-41',steps:['<b>Espere em oração</b> na sala.','Veja o <b>vento</b> e as <b>chamas</b>.','<b>Fale com o povo</b> de muitas línguas e ouça Pedro.'],
+    setup(){for(let i=0;i<5;i++)npc('d'+i,{...LOOK.homem(i+2),beard:i!==4,x:[19.5,23.5,19.5,23.5,21.5][i],z:[41.5,41.5,44.5,44.5,45.5][i],name:i===0?'Pedro':i===4?'João':''});
+      const flags=[0x3a7fd0,0xd94f3a,0xf2c14e,0x4f9a3a,0x8a3ab5,0xe08a3a,0x3ab5a8,0xb5523b];for(let i=0;i<8;i++)npc('na'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i)),tunic:flags[i],x:30+(i%4)*3,z:i<4?44:48.5,name:'',state:'stand'});},
+    tasks:()=>[
+     T.act({x:21.5,z:43,r:3.5,title:'Espere em oração',text:()=>`Todos estavam juntos. ${KE()[0].toUpperCase()+KE().slice(1)} para orar.`,lines:[['Eles estavam todos reunidos no mesmo lugar.','Atos 2.1',4]]}),
+     T.scene(8,[[0,()=>{stormTo(.45);sfx.wind&&sfx.wind();}],[.3,'De repente veio do céu um som, como de um vento muito forte, e encheu a casa toda.','Atos 2.2'],[3,()=>{['d0','d1','d2','d3','d4'].forEach(flameOn);flameOn2();stormTo(0);sfx.chime();}],[3.2,'Apareceram umas línguas como de fogo, que pousaram sobre cada um deles. Todos ficaram cheios do Espírito Santo.','Atos 2.3-4']],{title:'O Espírito Santo!',text:'Veja o que acontece.'}),
+     T.go(28.5,45.5,{r:3,title:'Saia para a rua',text:'Uma multidão se juntou na rua. Saia da casa pela porta.',then(){toast('Uma multidão se juntou, e cada um ouvia os discípulos falarem na sua própria língua.','Atos 2.6',5);}}),
+     T.inspect(['na0','na1','na2','na3','na4','na5','na6','na7'].slice(0,NEED(6)),{title:'Fale com o povo',text:()=>`Fale das maravilhas de Deus: chegue perto de cada pessoa e ${KE()}. Elas entendem na língua delas!`,bubble:(id,n)=>['Olá! Entendi tudo!','Hello! I understand!','¡Hola! ¡Entiendo!','Bonjour! Je comprends!','Shalom! Eu entendi!','Ciao! Capisco!','Salam! Que maravilha!','Hallo! Ich verstehe!'][n-1],start(){toast('“Como é que cada um de nós ouve na sua própria língua?”','Atos 2.8',5);},info:null}),
+     T.talk('d0',[['Pedro','Povo de Jerusalém, ouçam! Deus ressuscitou Jesus, e todos nós somos testemunhas disso!','Atos 2.14,32'],['Pedro','Arrependam-se, e cada um seja batizado em nome de Jesus Cristo. E vocês vão receber o Espírito Santo!','Atos 2.38']],{title:'Ouça Pedro',text:'Pedro saiu para falar com o povo. Chegue perto dele.',start(){const p=ent('d0');p.x=30.5;p.z=46.5;p.y=gy(30.5,46.5);p.g.position.set(p.x,p.y,p.z);}}),
+     T.herd(['na0','na1','na2','na3'],[38.5,64.5],{title:'Leve o povo ao tanque',text:'Muitos quiseram ser batizados. Chegue perto das pessoas para que sigam você.',title2:'Vá até o tanque de água, ao sul',joinMsg:'Vamos juntos!'}),
+     T.scene(5,[[0,'Naquele dia, cerca de três mil pessoas foram batizadas e se juntaram aos discípulos.','Atos 2.41'],[1,()=>{hop(['na0','na1','na2','na3'],true);sfx.chime();}]],{title:'Uma grande família',text:'Que alegria!'}),
+     T.quiz([{q:'O que apareceu sobre a cabeça dos discípulos?',opts:['Coroas de ouro','Línguas como de fogo','Chapéus'],ok:1,yes:'Isso! Era o Espírito Santo chegando, como Jesus prometeu.',yref:'Atos 2.3-4'},
+       ...(diff===3?[{q:'Por que o povo ficou admirado?',opts:['Porque cada um ouvia na sua própria língua','Porque estava chovendo','Porque a casa caiu'],ok:0,yes:'Isso! A boa notícia é para todos os povos.',yref:'Atos 2.6-11'}]:[])],{title:'Pense na história',then(){hop(['na0','na1','na2','na3'],false);}}),
+    ],
+    done:{title:'A igreja nasceu',paras:['O Espírito Santo encheu os discípulos de coragem, e eles falaram de Jesus para pessoas de muitos países.','A boa notícia de Jesus é para todos os povos e todas as línguas!'],ref:'Atos 2',reward:'Selo da Chama',icon:'🔥'}},
+   {name:'A Porta Formosa',title:'Em nome de Jesus, ande!',spawn:[40.5,46.5,-Math.PI/2],
+    intro:['Certo dia, Pedro e João foram ao templo na hora da oração. Na porta chamada Formosa ficava um homem que não conseguia andar desde que nasceu.','Depois, veja como os primeiros cristãos repartiam tudo o que tinham.'],
+    ref:'Atos 3.1-10; 2.42-47; 4.32-35',steps:['<b>Vá ao templo</b> com Pedro e João.','<b>Ajude o homem</b> na Porta Formosa.','<b>Reparta</b> comida com quem precisa.'],
+    setup(){npc('pedro',{...LOOK.pedro,x:42.5,z:44.5,name:'Pedro'});npc('joao',{...LOOK.homem(7),beard:false,x:42.5,z:48.5,name:'João'});npc('coxo',{...LOOK.homem(6),tunic:0x7a6a5a,x:54.5,z:49.5,lie:true,name:'Homem na porta'});
+      for(let i=0;i<4;i++)npc('t'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i)),x:[62,66,62,66][i]+.5,z:[38,38,54,54][i]+.5,name:''});
+      for(let i=0;i<4;i++)npc('v'+i,{...(i%2?LOOK.homem(i+3):LOOK.velha),x:[12,34,12,32][i]+.5,z:[34,34,64,64][i]+.5,name:i%2?'Pai de família':'Viúva'});},
+    tasks:()=>[
+     T.talk('pedro',[['Pedro','Vamos ao templo, João! Está na hora da oração das três da tarde.','Atos 3.1']],{title:'Fale com Pedro'}),
+     T.escort(['pedro','joao'],[[48,46],[53,46]],{title:'Vá ao templo',text:'Caminhe com Pedro e João até a porta dourada do templo.',speed:2.2}),
+     T.talk('coxo',[['Homem','Por favor, uma moedinha…','Atos 3.3'],['Pedro','Olhe para nós!','Atos 3.4']],{title:'Fale com o homem na porta',r:3.5,
+       choice:{who:'Pedro',q:'O que Pedro disse ao homem?',opts:[{t:'“Não tenho prata nem ouro, mas o que tenho eu dou: em nome de Jesus Cristo, levante-se e ande!”',ok:true,r:'Pedro pegou o homem pela mão direita e o ajudou a se levantar.',ref:'Atos 3.6-7'},{t:'“Não tenho nada para você.”',r:'Pedro não tinha dinheiro, mas tinha algo melhor para dar. Tente de novo!'}]},
+       then(){const c=ent('coxo');c.lie=false;c.g.rotation.x=0;c.g.position.y=c.y;flash=.4;sfx.chime();hop(['coxo'],true);say(c,'Eu estou andando!',4);}}),
+     T.watch('coxo',[[54.5,49.5],[58,46.5],[64,46.5],[69.5,45.5]],{title:'Siga o homem no templo',text:'Ele entrou no templo andando, pulando e louvando a Deus! Siga-o.',speed:1.6,far:12,start(){toast('Ele entrou no templo andando, pulando e louvando a Deus.','Atos 3.8',5);}}),
+     T.inspect(['t0','t1','t2','t3'],{title:'Conte o que aconteceu',text:()=>`O povo ficou admirado. Explique que foi Jesus quem curou o homem: chegue perto e ${KE()}.`,bubble:(id,n)=>['É o homem da porta!','Que maravilha!','Glória a Deus!','Foi em nome de Jesus!'][n-1],start(){toast('Todo o povo ficou admirado.','Atos 3.10',4);}}),
+     T.collect('pao',[[13.5,31.5],[15.5,31.8,null,'fruta'],[33.5,31.5,null,'saco'],[46.5,35.8,null,'pao'],[13.5,61.5,null,'jarro'],[31.5,61.5,null,'uva']].slice(0,NEED(5)),{title:'Junte as ofertas',text:'Os cristãos traziam o que tinham para repartir. Pegue a comida perto das casas.',start(){toast('Todos os que criam estavam unidos e repartiam tudo o que tinham.','Atos 2.44-45',5);}}),
+     T.inspect(['v0','v1','v2','v3'].slice(0,NEED(3)),{kind:'pao',title:'Reparta com quem precisa',text:()=>`Leve comida a quem precisa: chegue perto e ${KE()}.`,bubble:'Muito obrigado, irmão!',start(){Q.inv.pao=Math.max(Q.inv.pao||0,8);}}),
+     T.quiz([{q:'Em nome de quem o homem foi curado?',opts:['Em nome de Pedro','Em nome de Jesus Cristo','Em nome do rei'],ok:1,yes:'Isso! Pedro deu ao homem o que tinha de melhor: Jesus.',yref:'Atos 3.6,16'},
+       ...(diff>1?[{q:'Como viviam os primeiros cristãos?',opts:['Cada um só para si','Unidos, orando e repartindo o que tinham','Sempre brigando'],ok:1,yes:'Isso! Ninguém passava necessidade entre eles.',yref:'Atos 2.42-45; 4.34'}]:[])],{title:'Pense na história'}),
+    ],
+    done:{title:'O que eu tenho, eu dou',paras:['Pedro não tinha dinheiro, mas deu ao homem o que tinha de melhor: o poder do nome de Jesus.','Os primeiros cristãos oravam juntos e repartiam o que tinham. Assim, ninguém passava necessidade.'],ref:'Atos 2 e 3',reward:'Selo da Partilha',icon:'🤝'}},
+  ]};
+function flameOn2(){const t=Q.t;const h=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(.18,.3,.18),new THREE.MeshBasicMaterial({color:0xffa030}));h.add(m);h.add(new THREE.PointLight(0xffb040,3,4,1.5));h.position.set(0,.45,-.6);camera.add(h);setTimeout(()=>camera.remove(h),12000);}
+
+// ----------------------------- FASE 20: PAULO E O NAUFRÁGIO -----------------------------
+NPH[20]={hero:[0x7a3a2a,0xd8c08a,0xc68a5a,0x3a2616,true],trees:22,
+  terrain(x,z,h,L){let H=plainH(x,z,19,1.2);const west=sR(x,z,-10,14,26,82),east=sR(x,z,68,14,106,82);const land=Math.min(west,east);H=lerp(H,8,smooth(0,5,land));
+    const bar=Math.hypot((x-58)/9,(z-40)/4);if(bar<1)H=Math.max(H,lerp(13,8,bar));return H;},
+  top(x,z,h,top){if(top===B.GRASS&&h<=17)return B.SAND;},
+  noTree:(x,z)=>x<30||(x>66&&x<80)||(z>40&&z<54),
+  build(L){WB.fill(24,18,45,30,18,47,B.PLANK);for(const x of [26,29])WB.fill(x,9,45,x,17,45,B.LOG);boatAt(31,47,46,18,{mast:true});
+    for(const [x,z,w,d,dr] of [[6,36,6,5,'e'],[6,52,6,5,'e'],[14,28,5,5,'s'],[14,60,5,5,'n']])WB.house(x,z,w,d,{door:dr,wall:L===3?B.MARBLE:B.BRICK,roof:L===3?B.TILE:B.PLANK});
+    if(L===3){WB.fill(4,20,44,4,26,44,B.MARBLE);WB.fill(4,20,48,4,26,48,B.MARBLE);WB.fill(4,27,44,4,27,48,B.MARBLE);}
+    boatAt(53,64,40,18,{mast:true});
+    for(const [x,z,w,d,dr] of [[80,34,5,5,'w'],[84,52,8,7,'w'],[78,62,5,5,'n'],[86,24,5,5,'s']])WB.house(x,z,w,d,{door:dr});
+    for(const [x,z] of [[72,28],[74,66],[90,40],[88,70],[70,20]])WB.palm(x,z,5);},
+  levels:[
+   {name:'A viagem para Roma',title:'Tenham coragem!',spawn:[14.5,46.5,-Math.PI/2],
+    intro:['O apóstolo Paulo estava preso por falar de Jesus e precisava ir a Roma para ser julgado. Ele viajou de navio, junto com outros presos e um centurião chamado Júlio.','Ajude a preparar o navio e enfrente a tempestade ao lado de Paulo. Não tenha medo: Deus está no controle!'],
+    ref:'Atos 27.1-38',steps:['<b>Fale com Júlio</b> e <b>carregue o navio</b>.','Na tempestade, <b>amarre as cordas</b> e <b>jogue a carga</b>.','Ouça Paulo e <b>reparta o pão</b>.'],
+    setup(){npc('julio',{...LOOK.homem(1),tunic:0xb5523b,sash:0xc0c0c0,turban:0xc0c0c0,x:20.5,z:44.5,name:'Júlio, o centurião'});npc('paulo',{...LOOK.paulo,x:18.5,z:48.5,name:'Paulo'});npc('lucas',{...LOOK.homem(3),x:17,z:49.8,name:'Lucas'});
+      npc('cap',{...LOOK.homem(2),turban:0x3a5a8a,x:44.5,z:46,y:19,name:'Capitão'});for(let i=0;i<3;i++)npc('mar'+i,{...LOOK.homem(i+4),x:[35,40.5,43][i],z:i%2?46.8:45.3,y:19,name:'Marinheiro'});},
+    tasks:()=>[
+     T.talk('julio',[['Júlio','Paulo, você vai para Roma neste navio. Eu vou cuidar dos presos.','Atos 27.1'],['Júlio','Você foi bondoso com todos. Pode visitar seus amigos antes de partir.','Atos 27.3']],{title:'Fale com Júlio'}),
+     T.collect('saco',[[9.5,42.5],[11.5,42.8],[9.5,58.5],[11.5,58.2],[17.5,34.5]].slice(0,NEED(4)),{title:'Carregue o navio',text:'Pegue os sacos de trigo perto dos armazéns para levar na viagem.',msg:'Saco de trigo!'}),
+     T.go(36.5,46,{y:19,r:3,title:'Embarque',text:'Vá pelo cais até o navio.'}),
+     T.talk('paulo',[['Paulo','Senhores, vejo que esta viagem vai ser perigosa, com muito prejuízo para a carga e para o navio.','Atos 27.10'],['Capitão','Vamos seguir assim mesmo!','Atos 27.11']],{title:'Ouça o aviso de Paulo',start(){const p=ent('paulo');p.x=38.5;p.z=46;p.y=19;p.g.position.set(38.5,19,46);const l=ent('lucas');l.x=40;l.z=46.8;l.y=19;l.g.position.set(40,19,46.8);}}),
+     T.scene(7,[[0,()=>{stormTo(1);}],[.3,'Pouco depois, veio um vento muito forte do nordeste, e o navio foi arrastado.','Atos 27.14-15'],[3.5,'Por muitos dias não se via nem o sol nem as estrelas.','Atos 27.20']],{title:'A tempestade!',text:'Segure firme!'}),
+     T.act({pts:[[33.5,44.6,19],[38.5,47.4,19],[43.5,44.6,19],[45,47.4,19]].slice(0,NEED(3)),r:2.4,title:'Amarre as cordas',text:()=>`Passe cordas em volta do navio para ele aguentar: vá até cada marca e ${KE()}.`,start(){toast('Passaram cordas por baixo do navio para reforçá-lo.','Atos 27.17',5);}}),
+     T.collect('caixa',[[34.5,45.5,19],[36.5,46.8,19],[40.5,45.2,19],[42.5,46.8,19],[44.5,45.5,19]].slice(0,NEED(4)),{title:'Deixe o navio mais leve',text:'Passe por cima das caixas no convés para jogá-las no mar.',msg:'Splash!',start(){toast('No dia seguinte, começaram a jogar a carga no mar.','Atos 27.18',5);}}),
+     T.scene(7,[[0,()=>{npc('anjo',{...LOOK.anjo,x:39.5,z:46,y:19.5,name:'Anjo',tag:false});sfx.chime();}],[.3,'Naquela noite, um anjo de Deus apareceu a Paulo e disse: “Não tenha medo, Paulo! Deus vai salvar todos os que estão com você.”','Atos 27.23-24'],[5.5,()=>{const a=ent('anjo');if(a)a.g.visible=false;}]],{title:'Um anjo!',text:'Deus fala com Paulo.'}),
+     T.talk('paulo',[['Paulo','Tenham coragem! Nenhum de vocês vai morrer. Só o navio vai se perder.','Atos 27.22'],['Paulo','Eu confio em Deus: vai acontecer do jeito que ele me disse.','Atos 27.25'],['Paulo','Agora comam alguma coisa, para ficarem fortes.','Atos 27.34']],{title:'Ouça Paulo'}),
+     T.inspect(['cap','mar0','mar1','mar2','lucas'].slice(0,NEED(4)),{kind:'pao',title:'Reparta o pão',text:()=>`Paulo deu graças a Deus e partiu o pão. Leve pão a cada um: chegue perto e ${KE()}.`,bubble:'Obrigado! Agora tenho coragem.',start(){Q.inv.pao=8;carryOn('pao');toast('Paulo pegou pão, deu graças a Deus diante de todos, partiu e começou a comer.','Atos 27.35',5);},then(){carryOff();}}),
+     T.quiz([{q:'Por que Paulo estava calmo na tempestade?',opts:['Porque sabia nadar muito bem','Porque confiava na promessa de Deus','Porque o navio era novo'],ok:1,yes:'Isso! Paulo confiou no que Deus disse.',yref:'Atos 27.25'}],{title:'Pense na história'}),
+    ],
+    done:{title:'Coragem na tempestade',paras:['Paulo era um prisioneiro, mas foi ele quem animou todo mundo no navio, porque confiava em Deus.','Nas horas difíceis, podemos confiar nas promessas de Deus e ajudar os outros a ter coragem.'],ref:'Atos 27',reward:'Selo da Âncora',icon:'⚓'}},
+   {name:'O naufrágio',title:'Todos chegaram salvos!',spawn:[58.5,40,-Math.PI/2,19],
+    intro:['Depois de catorze dias de tempestade, o navio chegou perto de uma ilha e ficou preso num banco de areia.','Ajude todos a chegar à praia. Deus prometeu: ninguém vai se perder!'],
+    ref:'Atos 27.39 a 28.6',steps:['<b>Pegue as tábuas</b> e <b>nade até a praia</b>.','<b>Conte as pessoas</b>: todos salvos!','Junte gravetos e <b>acenda a fogueira</b>.'],
+    setup(){stormTo(.5);npc('julio',{...LOOK.homem(1),tunic:0xb5523b,sash:0xc0c0c0,turban:0xc0c0c0,x:60.5,z:40.6,y:19,name:'Júlio, o centurião'});npc('ilheu',{...LOOK.homem(5),tunic:0x9a7a4a,x:76.5,z:48.5,name:'Morador da ilha'});},
+    tasks:()=>[
+     T.scene(5,[[0,()=>{flash=.4;}],[.2,'O navio bateu num banco de areia. A frente ficou presa, e a parte de trás começou a se quebrar com as ondas.','Atos 27.41']],{title:'Encalhados!',text:'Segure firme!'}),
+     T.talk('julio',[['Júlio','Quem souber nadar, pule primeiro e vá para a terra!','Atos 27.43'],['Júlio','Os outros, segurem-se em tábuas e pedaços do navio!','Atos 27.44']],{title:'Ouça Júlio'}),
+     T.collect('tabua',[[62.5,44.5,14.7],[60.5,48.5,14.7],[62.5,52.5,14.7],[59.5,55.5,14.7],[61.5,46.5,14.7]].slice(0,NEED(3)),{title:'Pegue as tábuas',text:'Pule na água e nade até as tábuas. Segure Espaço para subir na água.',msg:'Uma tábua para flutuar!',start(){stormTo(.2);}}),
+     T.go(72.5,50.5,{r:3.5,title:'Nade até a praia',text:'Nade para o leste, até a areia da ilha.',then(){stormTo(0);const sp=[[71,46],[72.5,46.5],[74,47],[71,53],[72.5,54],[74,53.5],[77,47]];sp.forEach(([x,z],i)=>npc('sv'+i,{...LOOK.homem(i+1),tunic:i===0?0x7a3a2a:undefined,beard:i%3===0,x:x+.5,z:z+.5,name:i===0?'Paulo':''}));}}),
+     T.inspect(['sv0','sv1','sv2','sv3','sv4','sv5','sv6'].slice(0,NEED(6)),{title:'Conte as pessoas',text:()=>`Veja se todos chegaram: chegue perto de cada um e ${KE()}.`,bubble:(id,n)=>['Estou bem!','Graças a Deus!','Cheguei!','Ufa, que alívio!','Todos salvos!','Deus cumpriu a promessa!','Obrigado!'][n-1],then(){toast('Assim, todos chegaram salvos à terra.','Atos 27.44',5);}}),
+     T.talk('ilheu',[['Morador','Esta ilha se chama Malta. Venham se esquentar!','Atos 28.1'],['','Os moradores foram muito bondosos com todos. Estava chovendo e fazia frio.','Atos 28.2']],{title:'Fale com o morador'}),
+     T.collect('feixe',[[78.5,44.5],[74.5,40.5],[80.5,48.5],[76.5,56.5],[82.5,44.5],[72.5,58.5]].slice(0,NEED(5)),{title:'Junte gravetos',text:'Pegue gravetos pela praia para fazer uma fogueira.'}),
+     T.build([],{title:'Acenda a fogueira',text:()=>`Monte a fogueira: mire nos lugares brilhantes e ${KC()}.`,start(t){const x=75,z=50,y=WB.H(x,z)+1;t.cells=[[x,y,z,B.LOG],[x+1,y,z,B.LOG],[x,y,z+1,B.LOG],[x+1,y,z+1,B.LOG]];},then(){light(76,WB.H(75,50)+2.5,51,0xff9a40,26,12);burstAt(76,WB.H(75,50)+2,51,0xffa040);}}),
+     T.scene(7,[[0,'Paulo juntou gravetos e jogou na fogueira. Uma cobra saiu por causa do calor e se prendeu na mão dele.','Atos 28.3'],[3.5,'Mas Paulo sacudiu a cobra no fogo e não sofreu nada. Todos ficaram admirados!','Atos 28.5-6']],{title:'Protegido por Deus',text:'Ninguém se machucou.'}),
+     T.quiz([{q:'Quantas pessoas do navio se perderam no naufrágio?',opts:['Muitas','Nenhuma: todos chegaram salvos','Só o capitão'],ok:1,yes:'Isso! Deus cumpriu a promessa que fez a Paulo.',yref:'Atos 27.44'}],{title:'Pense na história'}),
+    ],
+    done:{title:'Deus cumpre o que promete',paras:['O navio se perdeu, mas todas as 276 pessoas chegaram salvas à ilha de Malta, como Deus tinha prometido.','E os moradores da ilha mostraram muita bondade com quem chegou.'],ref:'Atos 27.37-44; 28.1-6',reward:'Selo da Ilha',icon:'🏝️'}},
+   {name:'Malta e Roma',title:'Até em Roma!',spawn:[76.5,46.5,0],
+    intro:['Na ilha de Malta morava Públio, o homem mais importante da ilha. Ele recebeu Paulo e os amigos na casa dele.','Ajude Paulo em Malta e depois siga a viagem até Roma, onde ele continuou falando de Jesus.'],
+    ref:'Atos 28.7-31',steps:['<b>Visite Públio</b> e <b>ore</b> pelo pai dele.','<b>Visite os doentes</b> da ilha.','Em Roma, <b>receba os visitantes</b> e <b>leve as cartas</b>.'],
+    setup(){npc('paulo',{...LOOK.paulo,x:78.5,z:47.5,name:'Paulo'});npc('publio',{...LOOK.homem(2),tunic:0xf1ead8,sash:0x8a2a2a,x:82.5,z:55.5,name:'Públio'});npc('pai',{...LOOK.velha,veil:undefined,hair:0xd8d4cc,beard:true,x:87.5,z:56.5,lie:true,name:'Pai de Públio'});
+      for(let i=0;i<4;i++)npc('dn'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i+3)),x:[80,78,86,88][i]+.5,z:[40,66,30,44][i]+.5,name:'Doente'});
+      for(let i=0;i<4;i++)npc('vs'+i,{...(i%2?LOOK.mulher(i+2):LOOK.homem(i+1)),x:[14,16,20,22][i]+.5,z:[44,49,43,50][i]+.5,name:'Visitante'});},
+    tasks:()=>[
+     T.talk('publio',[['Públio','Sejam bem-vindos à minha casa!','Atos 28.7'],['Públio','Meu pai está doente, com febre, deitado lá dentro.','Atos 28.8']],{title:'Fale com Públio'}),
+     T.act({x:86.5,z:56.5,r:3,title:'Ore pelo pai de Públio',text:()=>`Paulo entrou, orou e colocou as mãos sobre ele. Chegue perto da cama e ${KE()}.`,onAct(){const p=ent('pai');p.lie=false;p.g.rotation.x=0;p.g.position.y=p.y;flash=.3;sfx.chime();say(p,'Estou curado!',4);toast('Paulo orou, colocou as mãos sobre ele e o curou.','Atos 28.8',5);}}),
+     T.inspect(['dn0','dn1','dn2','dn3'].slice(0,NEED(3)),{title:'Visite os doentes',text:()=>`Os outros doentes da ilha também vieram. Ore por cada um: chegue perto e ${KE()}.`,bubble:'Obrigado, Deus!',onDo(t,id){const a=ent(id);burstAt(a.x,a.y+1.6,a.z,0xfff2c8);}}),
+     T.collect('saco',[[79.5,37.5],[83.5,50.5],[80.5,60.5]],{title:'Presentes para a viagem',text:'Os moradores deram tudo o que era preciso para a viagem. Pegue os sacos perto das casas.',start(){toast('Eles nos deram muitas honras e tudo o que precisávamos para a viagem.','Atos 28.10',5);}}),
+     T.scene(7,[[0,'Três meses depois, partimos num navio que tinha passado o inverno na ilha.','Atos 28.11'],[3,()=>{flash=1;tp(24.5,46.5,Math.PI/2);const p=ent('paulo');p.x=16.5;p.z=46.5;p.y=gy(16.5,46.5);p.g.position.set(p.x,p.y,p.z);}],[3.3,'E assim chegamos a Roma! Os irmãos de lá vieram ao nosso encontro, e Paulo agradeceu a Deus e ficou animado.','Atos 28.14-15']],{title:'Rumo a Roma',text:'Uma longa viagem…'}),
+     T.inspect(['vs0','vs1','vs2','vs3'].slice(0,NEED(3)),{title:'Receba os visitantes',text:()=>`Paulo morou dois anos numa casa alugada e recebia todos que iam vê-lo. Cumprimente cada visitante: chegue perto e ${KE()}.`,bubble:(id,n)=>['Conte mais sobre Jesus!','Que boa notícia!','Quero seguir Jesus!','Obrigada, Paulo!'][n-1]}),
+     T.collect('rolo',[[8.5,40.5],[8.5,56.5],[16.5,34.5],[16.5,58.5]].slice(0,NEED(3)),{title:'Leve as cartas',text:'Paulo escrevia cartas para as igrejas. Pegue os rolos para enviar aos amigos (adaptação do jogo).',msg:'Uma carta para os irmãos!',start(){toast('Paulo anunciava o reino de Deus e ensinava sobre o Senhor Jesus com toda a coragem.','Atos 28.31',5);}}),
+     T.quiz([{q:'O que Paulo fazia em Roma?',opts:['Ficava triste e calado','Falava de Jesus com coragem a todos que o visitavam','Voltava para o navio'],ok:1,yes:'Isso! Nem a prisão parou a boa notícia.',yref:'Atos 28.30-31'},
+       ...(diff>1?[{q:'Qual era o nome do homem importante de Malta?',opts:['Júlio','Públio','Lucas'],ok:1,yes:'Isso! Paulo orou pelo pai de Públio.',yref:'Atos 28.7-8'}]:[])],{title:'Pense na história'}),
+    ],
+    done:{title:'A boa notícia chegou a Roma',paras:['Paulo chegou a Roma como prisioneiro, mas continuou falando de Jesus com coragem a todos.','Nada consegue parar a boa notícia de Jesus: ela chegou aos confins da terra, como Jesus tinha prometido.'],ref:'Atos 28',reward:'Selo das Cartas',icon:'📜'}},
+  ]};
+
+// ----------------------------- FASE 21: CÉU NOVO E TERRA NOVA -----------------------------
+const LAMPS=[['Éfeso',30,36],['Esmirna',40,30],['Pérgamo',52,30],['Tiatira',62,36],['Sardes',64,48],['Filadélfia',58,60],['Laodiceia',44,62]];
+NPH[21]={hero:[0xf3efe4,0xf2c14e,0xc68a5a,0x8a8a8a,true],trees:26,
+  terrain(x,z,h,L){if(L===1){let H=plainH(x,z,20,2)+Math.max(0,fbm(x/16,z/16,23)-.55)*10;const d=Math.hypot(x-48,z-46);H=lerp(H,8,smooth(26,34,d));H=flatC(H,x,z,47,46,18,20,4);return H;}
+    let H=20;const rv=Math.abs(z-48);if(x>16&&x<76&&rv<2.6)H=12;return H;},
+  top(x,z,h,top){if(L1top(x,z,h))return B.SAND;},
+  noTree:(x,z)=>true,
+  build(L){if(L===1){for(const [n,x,z] of LAMPS){const y=WB.H(x,z)+1;WB.P(x,y,z,B.GOLD);WB.P(x,y+1,z,B.GOLD);WB.P(x,y+2,z,B.GOLD);}
+      WB.fill(26,21,56,30,24,60,B.STONE);WB.air(27,21,57,29,23,59);WB.air(28,21,56,28,22,56);for(const [x,z] of [[22,30],[70,52],[50,72]])WB.palm(x,z,5);return;}
+    for(let x=14;x<=82;x++)for(const z of [14,82])WB.fill(x,21,z,x,27,z,B.GOLD);for(let z=14;z<=82;z++)for(const x of [14,82])WB.fill(x,21,z,x,27,z,B.GOLD);
+    const gates=[];for(const c of [30,48,66]){gates.push([c,14],[c,82],[14,c],[82,c]);}
+    for(const [gx,gz] of gates){const alongX=gz===14||gz===82;for(let k=-1;k<=1;k++){const x=alongX?gx+k:gx,z=alongX?gz:gz+k;WB.fill(x,21,z,x,23,z,0);setW(x,21,z,0);setW(x,22,z,0);setW(x,23,z,0);}
+      for(const k of [-2,2]){const x=alongX?gx+k:gx,z=alongX?gz:gz+k;WB.fill(x,21,z,x,28,z,B.LINEN);}}
+    for(let x=16;x<=80;x++)for(const z of [44,52])WB.P(x,20,z,B.GOLD);
+    WB.fill(72,21,42,80,22,54,B.MARBLE);WB.fill(74,23,44,78,24,52,B.GOLD);WB.fill(76,25,47,76,27,49,B.GOLD);
+    for(const [x,z] of [[24,30],[40,24],[60,26],[24,66],[44,72],[64,70]])WB.house(x,z,6,6,{door:'s',wall:B.MARBLE,roof:B.GOLD,post:B.GOLD,h:4});},
+  levels:[
+   {name:'João na ilha de Patmos',title:'Escreva o que você vê',spawn:[30.5,46.5,-Math.PI/2],
+    intro:['Já bem velhinho, o apóstolo João estava na ilha de Patmos por causa da palavra de Deus. Num domingo, o Dia do Senhor, ele ouviu uma voz forte como uma trombeta.','Você é João. Veja a visão que Deus deu para encorajar as igrejas.'],
+    ref:'Apocalipse 1',steps:['<b>Ouça a voz</b> e veja Jesus glorioso.','<b>Toque as sete estrelas</b> no céu.','<b>Visite os sete candelabros</b>, um para cada igreja.'],
+    setup(){},
+    tasks:()=>[
+     T.act({title:'Ouça a voz',text:()=>`João estava orando no Dia do Senhor. ${touch2()} para ouvir.`,lines:[['Ouvi atrás de mim uma voz forte como trombeta: “Escreva num livro o que você está vendo e mande às sete igrejas.”','Apocalipse 1.10-11',6]]}),
+     T.scene(9,[[0,()=>{npc('jesus',{...LOOK.jesus,tunic:0xffffff,sash:0xf2c14e,hair:0xffffff,glow:true,x:44.5,z:45.5,name:'Jesus',tag:false});flash=.6;sfx.chime();}],[.3,'Vi alguém parecido com um filho de homem, vestido com roupa comprida e uma faixa de ouro. O seu rosto brilhava como o sol.','Apocalipse 1.13,16'],[5,'Ele disse: “Não tenha medo! Eu sou o Primeiro e o Último. Estive morto, mas agora estou vivo para sempre!”','Apocalipse 1.17-18']],{title:'Uma visão',text:'Olhe com atenção.'}),
+     T.sky([['estrela',.4,.9],['estrela',1.2,.6],['estrela',2,1.1],['estrela',2.8,.7],['estrela',3.6,1],['estrela',4.4,.55],['estrela',5.2,.85]],{title:'As sete estrelas',text:()=>`Na mão direita, ele tinha sete estrelas. Mire nelas no céu e ${touchMode?'toque':KE()+' ou clique'}.`,start(){nightSet(.6);},then(){nightSet(0);}}),
+     T.visit(LAMPS.map(([n,x,z])=>[x+.5,z+1.6,'Candelabro da igreja de '+n+'.']),{title:'Os sete candelabros',text:'Os sete candelabros de ouro são as sete igrejas. Visite cada um.',r:2.8,start(){toast('Os sete candelabros são as sete igrejas.','Apocalipse 1.20',5);}}),
+     T.collect('rolo',[[28.5,58.5],[27.5,57.5],[29.5,57.5]].slice(0,NEED(2)),{title:'Escreva as cartas',text:'Entre na gruta de pedra e pegue os rolos para escrever às igrejas.',msg:'Um rolo para escrever!'}),
+     T.talk('jesus',[['Jesus','Escreva o que você viu: o que está acontecendo agora e o que vai acontecer depois.','Apocalipse 1.19'],['Jesus','Seja fiel, e eu darei a você a coroa da vida.','Apocalipse 2.10']],{title:'Ouça Jesus'}),
+     T.quiz([{q:'Por que Jesus disse a João para não ter medo?',opts:['Porque Jesus está vivo para sempre e cuida das igrejas','Porque a ilha era bonita','Porque ia parar de chover'],ok:0,yes:'Isso! Jesus venceu a morte e está com o seu povo.',yref:'Apocalipse 1.17-18'}],{title:'Pense na história'}),
+    ],
+    done:{title:'Jesus está vivo para sempre',paras:['João estava sozinho numa ilha, mas Jesus apareceu para encorajá-lo e às igrejas.','Jesus é o Primeiro e o Último. Ele cuida do seu povo e nunca abandona os seus.'],ref:'Apocalipse 1 e 2',reward:'Selo das Sete Estrelas',icon:'⭐'}},
+   {name:'A cidade santa',title:'Tudo novo!',spawn:[48.5,24.5,0],
+    intro:['João viu um céu novo e uma terra nova, e a cidade santa, a nova Jerusalém, descendo do céu, brilhando com a glória de Deus.','Esta é uma representação lúdica do que João descreveu. Explore a cidade de ouro e pedras preciosas!'],
+    ref:'Apocalipse 21',steps:['<b>Ouça o anjo</b> e explore as <b>portas de pérola</b>.','<b>Junte as pedras preciosas</b>.','<b>Construa a rua de ouro</b> e receba os povos.'],
+    setup(){npc('anjo',{...LOOK.anjo,x:46.5,z:28.5,name:'Anjo',light:false});
+      for(let i=0;i<6;i++)npc('na'+i,{...(i%2?LOOK.mulher(i):LOOK.homem(i)),tunic:[0x3a7fd0,0xd94f3a,0xf2c14e,0x4f9a3a,0x8a3ab5,0xe08a3a][i],skin:SKINS[i%5],x:[30,48,66,30,66,48][i]+.5,z:[18,18,18,78,78,78][i]+.5,name:''});},
+    tasks:()=>[
+     T.scene(8,[[0,'Vi um céu novo e uma terra nova, e a cidade santa descendo do céu, de junto de Deus.','Apocalipse 21.1-2'],[4,'Ouvi uma voz forte: “Agora Deus vai morar com as pessoas. Ele vai enxugar dos olhos delas toda lágrima.”','Apocalipse 21.3-4']],{title:'Um céu novo',text:'Olhe em volta!'}),
+     T.talk('anjo',[['Anjo','Venha! Vou mostrar a cidade santa.','Apocalipse 21.9-10'],['Anjo','A cidade tem doze portas, e cada porta é uma pérola. A rua é de ouro puro, transparente como vidro.','Apocalipse 21.12,21']],{title:'Fale com o anjo'}),
+     T.visit([[30.5,16.5,'Uma porta de pérola!','Apocalipse 21.21'],[16.5,48.5,'Três portas a oeste!','Apocalipse 21.13'],[48.5,79.5,'Três portas ao sul!','Apocalipse 21.13'],[79.5,30.5,'Três portas a leste!','Apocalipse 21.13']],{title:'As portas de pérola',text:'Visite as portas em cada lado da muralha de ouro.',r:3.4}),
+     T.collect('joia',[[26.5,40.5],[36.5,58.5],[58.5,38.5],[64.5,60.5],[40.5,34.5],[56.5,64.5],[22.5,58.5],[70.5,34.5],[34.5,70.5],[60.5,20.5]].slice(0,NEED(8)),{title:'Pedras preciosas',text:'Os alicerces da muralha eram enfeitados com pedras preciosas. Junte as pedras brilhantes.',msg:n=>['Jaspe!','Safira!','Calcedônia!','Esmeralda!','Sardônio!','Cornalina!','Crisólito!','Berilo!','Topázio!','Ametista!'][n-1]+' (Apocalipse 21.19-20)'}),
+     T.build([],{title:'A rua de ouro',text:()=>`Complete a rua de ouro ao lado do rio: mire nos lugares brilhantes e ${KC()}.`,start(t){t.cells=[];for(let x=24;x<=60;x+=3)t.cells.push([x,21,43,B.GOLD]);t.cells=t.cells.slice(0,NEED(9));}}),
+     T.inspect(['na0','na1','na2','na3','na4','na5'].slice(0,NEED(5)),{title:'Receba os povos',text:()=>`As portas nunca se fecham, e os povos de toda a terra entram na cidade. Dê as boas-vindas: chegue perto e ${KE()}.`,bubble:(id,n)=>['Que lugar lindo!','Hello! Que alegria!','¡Hola! Aqui é a nossa casa!','Shalom! Paz!','Bonjour! Que luz!','Jambo! Obrigado, Deus!'][n-1],start(){toast('As portas da cidade nunca vão se fechar, e as nações vão trazer para ela a sua glória.','Apocalipse 21.25-26',5);}}),
+     T.quiz([{q:'O que Deus vai fazer na cidade santa?',opts:['Enxugar toda lágrima: não vai haver mais morte, tristeza, choro nem dor','Fechar as portas','Deixar tudo escuro'],ok:0,yes:'Isso! Deus vai morar com o seu povo para sempre.',yref:'Apocalipse 21.4'},
+       ...(diff>1?[{q:'A cidade precisava de sol ou de lua?',opts:['Sim, de muitos sóis','Não: a glória de Deus é a luz dela','Só de velas'],ok:1,yes:'Isso! A glória de Deus ilumina a cidade.',yref:'Apocalipse 21.23'}]:[])],{title:'Pense na história'}),
+    ],
+    done:{title:'Tudo novo',paras:['João viu a cidade santa, onde Deus vai morar com as pessoas. Lá não vai existir mais choro, nem dor, nem tristeza.','Essa é a esperança de quem segue Jesus: um dia, Deus vai fazer novas todas as coisas.'],ref:'Apocalipse 21',reward:'Selo da Cidade Santa',icon:'🏰'}},
+   {name:'O rio da vida',title:'Vem, Senhor Jesus!',spawn:[22.5,44.5,-Math.PI/2],
+    intro:['O anjo mostrou a João o rio da água da vida, brilhante como cristal, que sai do trono de Deus. Dos dois lados do rio está a árvore da vida.','Último nível do jogo! Plante, colha e reencontre os amigos das histórias que você jogou.'],
+    ref:'Apocalipse 22',steps:['<b>Ouça o anjo</b> e <b>plante árvores</b> na margem do rio.','<b>Colha os frutos</b> da árvore da vida.','<b>Reencontre os amigos</b> e comemore!'],
+    setup(){npc('anjo',{...LOOK.anjo,x:24.5,z:41.5,name:'Anjo',light:false});
+      const F=[['noe','Noé',LOOK.abraao,'Deus cuidou de nós na arca!'],['abr','Abraão',LOOK.abraao,'Deus cumpriu a promessa das estrelas!'],['mois','Moisés',LOOK.homem(0),'Deus abriu o mar!'],['rute','Rute',LOOK.mulher(1),'Aonde você for, eu irei!'],['davi','Davi',LOOK.pastor(0),'O Senhor é o meu pastor!'],['dan','Daniel',LOOK.homem(5),'Deus fechou a boca dos leões!'],['ester','Ester',{...LOOK.mulher(3),crown:true},'Para um momento como este!'],['jonas','Jonas',LOOK.homem(2),'Deus me deu uma segunda chance!'],['zaq','Zaqueu',LOOK.homem(4),'Jesus foi à minha casa!'],['pedro','Pedro',LOOK.pedro,'Jesus me chamou para pescar pessoas!']];
+      F.forEach(([id,n,lk],i)=>npc(id,{...lk,x:30+(i%5)*9+.5,z:i<5?38.5:57.5,name:n}));Q.F=F;},
+    tasks:()=>[
+     T.talk('anjo',[['Anjo','Veja o rio da água da vida, claro como cristal, saindo do trono de Deus.','Apocalipse 22.1'],['Anjo','Dos dois lados do rio está a árvore da vida, que dá fruto todos os meses.','Apocalipse 22.2']],{title:'Fale com o anjo'}),
+     T.act({pts:[[28.5,42.5],[40.5,54.5],[52.5,42.5],[64.5,54.5],[34.5,54.5],[58.5,42.5]].slice(0,NEED(4)),r:2.8,title:'Plante árvores',text:()=>`Vá até cada marca na margem do rio e ${KE()} para plantar.`,onAct(t,n,i){const p=t.pts[i];growTree(Math.floor(p[0]),Math.floor(p[1]),i*7+3);sfx.place&&sfx.place();}}),
+     T.collect('fruta',[[29.5,40.5],[41.5,56.5],[53.5,40.5],[65.5,56.5],[27.5,44.2],[39.5,56],[51.5,44.2],[63.5,56],[31.5,40.8],[43.5,56.8],[55.5,40.8],[67.5,56.8]].slice(0,NEED(9)),{title:'Os frutos da árvore da vida',text:'Colha os frutos perto das árvores, dos dois lados do rio.',msg:'Que fruto bonito!'}),
+     T.inspect(['noe','abr','mois','rute','davi','dan','ester','jonas','zaq','pedro'].slice(0,NEED(8)),{title:'Reencontre os amigos',text:()=>`Os amigos das histórias estão na cidade (representação lúdica). Converse com cada um: chegue perto e ${KE()}.`,bubble:id=>{const f=(Q.F||[]).find(q=>q[0]===id);return f?f[3]:'Que alegria!';},then(){hop(['noe','abr','mois','rute','davi','dan','ester','jonas','zaq','pedro'],true);}}),
+     T.scene(9,[[0,()=>{npc('jesus',{...LOOK.jesus,tunic:0xffffff,glow:true,x:70.5,z:48.5,name:'Jesus'});flash=.5;sfx.chime();}],[.3,'Aquele que estava sentado no trono disse: “Vejam, eu faço novas todas as coisas!”','Apocalipse 21.5'],[4.5,'Jesus diz: “Sim, venho em breve!” Amém. Vem, Senhor Jesus!','Apocalipse 22.20']],{title:'Tudo novo!',text:'Olhe para o trono.'}),
+     T.rhythm({need:NEED(8),per:.9,title:'Festa no céu!',text:()=>`Todos louvam a Deus! ${touch2()} no ritmo.`,onHit(t,n){const ids=['noe','abr','mois','rute','davi','dan','ester','jonas','zaq','pedro'];const a=ent(ids[n%10]);if(a)say(a,'Aleluia!',2);sfx.pick();}}),
+     T.quiz([{q:'Qual foi a primeira história do jogo, lá no começo da Bíblia?',opts:['A Criação do mundo','O naufrágio de Paulo','A torre de Babel'],ok:0,yes:'Isso! Começamos em Gênesis, com Deus criando tudo.',yref:'Gênesis 1.1'},
+       {q:'E como a Bíblia termina?',opts:['Com tudo destruído','Com Deus fazendo novas todas as coisas e Jesus prometendo voltar','Com uma tempestade'],ok:1,yes:'Isso! A história termina com esperança!',yref:'Apocalipse 21.5; 22.20'},
+       ...(diff===3?[{q:'O que sai do trono de Deus?',opts:['O rio da água da vida','Um vulcão','Uma estrada de terra'],ok:0,yes:'Isso! Claro como cristal.',yref:'Apocalipse 22.1'}]:[])],{title:'De Gênesis ao Apocalipse',then(){hop(['noe','abr','mois','rute','davi','dan','ester','jonas','zaq','pedro'],false);}}),
+    ],
+    done:{title:'De Gênesis ao Apocalipse!',paras:['Você atravessou a Bíblia inteira: da Criação até a cidade santa, onde Deus vai fazer novas todas as coisas.','Do começo ao fim, a Bíblia conta o amor de Deus por nós. E Jesus prometeu: “Venho em breve!”'],ref:'Apocalipse 21.5; 22.20',reward:'Coroa da Vida',icon:'👑'}},
+  ]};
+function L1top(x,z,h){return h<=17;}
 
 const NP=NEW?NPH[PHASE]:null,NL=NEW?NP.levels[LEVEL-1]:null;
 const occNear=(x,z)=>{for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const X=clamp(x+dx,0,95),Z=clamp(z+dz,0,95);if(OCC[Z*96+X])return true;}return false;};
@@ -2323,6 +2766,13 @@ function heroChain(){dressUp(hero,heroArms,{chain:true});}
 const PROPS={
   cajado:g=>{box(g,.09,1.7,.09,0x7a5230,0,.85,0);box(g,.09,.09,.34,0x7a5230,0,1.7,.13);box(g,.09,.3,.09,0x7a5230,0,1.58,.3);},
   queijo:g=>{box(g,.44,.3,.44,0xf2d06a,0,.15,0);box(g,.1,.06,.1,0xd8b44a,.1,.31,.08);box(g,.08,.05,.08,0xd8b44a,-.1,.31,-.06);},
+  peixe:g=>{box(g,.18,.26,.56,0x5a9ad0,0,.18,0);box(g,.06,.22,.18,0x3a6a9c,0,.18,-.34);box(g,.04,.05,.05,0x111111,.09,.22,.2);box(g,.04,.05,.05,0x111111,-.09,.22,.2);},
+  rede:g=>{box(g,.9,.1,.7,0xc8b890,0,.05,0);for(let i=-3;i<=3;i++)box(g,.04,.12,.7,0x8a7a5a,i*.13,.08,0);box(g,.12,.12,.12,0xe8c05a,.38,.12,.28);},
+  balde:g=>{box(g,.36,.36,.36,0x8a5a2b,0,.18,0);box(g,.3,.04,.3,0x4fa0e0,0,.36,0);box(g,.04,.2,.36,0x5a3a20,0,.46,0);},
+  ramo:g=>{box(g,.06,.9,.06,0x6a8a3a,0,.45,0);for(let i=0;i<5;i++){box(g,.4,.04,.1,0x4f9a3a,.18,.4+i*.12,0);box(g,.4,.04,.1,0x4f9a3a,-.18,.4+i*.12,0);}},
+  tabua:g=>{box(g,1.1,.12,.36,0xa0703a,0,.06,0);box(g,.06,.13,.36,0x7a5230,.3,.07,0);box(g,.06,.13,.36,0x7a5230,-.3,.07,0);},
+  pedra:g=>{box(g,.4,.3,.36,0x9a9a9a,0,.15,0);box(g,.26,.12,.24,0xb0b0b0,.04,.34,0);},
+  joia:g=>{box(g,.3,.3,.3,0x4fd0c0,0,.22,0);box(g,.18,.18,.18,0xa8fff0,0,.42,0);},
   pao:g=>{box(g,.5,.24,.32,0xc8874a,0,.12,0);box(g,.4,.08,.26,0xe0a868,0,.27,0);},
   jarro:g=>{box(g,.36,.46,.36,0xb5643c,0,.23,0);box(g,.22,.12,.22,0xa0522d,0,.52,0);box(g,.18,.04,.18,0x4fa0e0,0,.59,0);},
   feixe:g=>{box(g,.26,.7,.26,0xe8c25a,0,.35,0);box(g,.34,.1,.34,0xb58a2e,0,.3,0);box(g,.32,.2,.32,0xf2d27a,0,.72,0);},
@@ -2427,11 +2877,11 @@ const TT={
     swing=1;const L=t.lines&&t.lines[t.n-1];if(L)toast(L[0],L[1],L[2]||5);if(t.onAct)t.onAct(t,t.n,idx);sfx.pick();
     if(t.n>=(t.count||(t.pts?t.pts.length:1)))qDone(t);else updateObjective();return true;},
   obj(t){const c=t.count||(t.pts?t.pts.length:1);return [t.title||'Aperte E',t.text||('Vá até a marca dourada e '+KE()+'.'),c>1?t.n/c:null,c>1?` (${t.n} de ${c})`:''];},
-  skip(t,tp){let g=0;while(!t.fin&&g++<20){if(t.pts){const i=t.left[0];if(tp)tp3(t.pts[i][0],t.pts[i][1]);else player.pos.set(t.pts[i][0],player.pos.y,t.pts[i][1]);}else if(t.x!=null)player.pos.set(t.x,tp?gy(t.x,t.z)+.05:player.pos.y,t.z);t.cd=0;TT.act.act(t);}}},
+  skip(t,tp){let g=0;while(!t.fin&&g++<20){if(t.pts){const i=t.left[0];if(tp)tp3(t.pts[i][0],t.pts[i][1],t.pts[i][2]);else player.pos.set(t.pts[i][0],player.pos.y,t.pts[i][1]);}else if(t.x!=null)player.pos.set(t.x,tp?(t.y??gy(t.x,t.z))+.05:player.pos.y,t.z);t.cd=0;TT.act.act(t);}}},
  go:{start(t){t.mk=markAt(t.x,t.z,t.dy||3,t.y);},
   update(t){if(pd(t.x,t.z)<(t.r||3)&&(t.y==null||Math.abs(player.pos.y-t.y)<3)){if(t.with){const far=t.with.map(ent).filter(a=>a&&ed(a)>9);if(far.length){if(!t.warn||time-t.warn>6){t.warn=time;toast(t.withMsg||'Espere os outros chegarem perto de você!',null,3);}return;}}qDone(t);}},
   obj:t=>[t.title||'Siga a marca dourada',t.text||'Vá até a marca dourada.'],
-  skip(t,tp){if(tp)tp3(t.x,t.z);qDone(t);}},
+  skip(t,tp){if(tp)tp3(t.x,t.z,t.y);qDone(t);}},
  visit:{start(t){t.left=t.pts.map((p,i)=>i);t.mks=t.pts.map(p=>markAt(p[0],p[1],3));t.n=0;},
   update(t){for(const i of t.left){const p=t.pts[i];if(pd(p[0],p[1])<(t.r||3.4)){t.left=t.left.filter(k=>k!==i);const m=t.mks[i];scene.remove(m);markers.splice(markers.indexOf(m),1);t.n++;sfx.pick();if(p[2])toast(p[2],p[3],p[4]||5);if(t.onVisit)t.onVisit(t,i);if(!t.left.length)qDone(t);else updateObjective();break;}}},
   obj:t=>[t.title||'Explore',t.text||'Visite as marcas douradas.',t.n/t.pts.length,` (${t.n} de ${t.pts.length})`],
@@ -2528,7 +2978,7 @@ const touch2=()=>touchMode?'Toque em Ação':'Aperte E (ou clique)';
 function safeSpot(x,z,yh){let wet=null;for(let r=0;r<=7;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const X=x+dx,Z=z+dz;if(X<1||Z<1||X>WX-1||Z>WZ-1)continue;
   const y=yh!=null?groundAt(X,Z,yh):floorAt(X,Z);if(isSolid(getW(Math.floor(X),y,Math.floor(Z)))||isSolid(getW(Math.floor(X),y+1,Math.floor(Z))))continue;if(y>=waterLevelAt(X,Z,y)-.3)return [X,y,Z];if(!wet)wet=[X,y,Z];}return wet||[x,yh!=null?groundAt(x,z,yh):floorAt(x,z),z];}
 function tp2(a){const v=a.g.getWorldPosition(new THREE.Vector3());const s=safeSpot(v.x+1.6,v.z+1.6,v.y+2);tp(s[0],s[2],null,s[1]);}
-function tp3(x,z){const s=safeSpot(x,z);tp(s[0],s[2],null,s[1]);}
+function tp3(x,z,y){const s=safeSpot(x,z,y!=null?y+1.5:undefined);tp(s[0],s[2],null,s[1]);}
 // tira árvores do caminho de pessoas, objetos e tarefas
 function removeTree(x,y,z,seen){const st=[[x,y,z]];let n=0;while(st.length&&n<400){const [a,b,c]=st.pop();const k=key(a,b,c);if(seen.has(k))continue;seen.add(k);const w=getW(a,b,c);if((w!==B.LOG&&w!==B.LEAVES)||protectedSet.has(k))continue;setBlock(a,b,c,0);n++;for(const [i,j,l] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])st.push([a+i,b+j,c+l]);}}
 function clearTrees(){const pts=[[SPAWN.x,SPAWN.z]];for(const a of Object.values(Q.ent))if(a&&Number.isFinite(a.x))pts.push([a.x,a.z]);for(const p of Q.props)pts.push([p.x,p.z]);
@@ -2567,7 +3017,7 @@ function qEnd(){if(Q.extra){const f=Q.extra.onEnd;Q.extra=null;f();return;}
 function saveProg(){try{localStorage.setItem('cc_prog',JSON.stringify(PROG));}catch(e){}}
 function lvDone(p,l){return !!(PROG.d[p]&&PROG.d[p][l-1]);}
 function phDone(p){return [1,2,3].every(l=>lvDone(p,l));}
-function phOpen(p){if(PROG.all||p<=5||p===CHRONO[0])return true;const i=CHRONO.indexOf(p);return i>0&&phDone(CHRONO[i-1]);}
+function phOpen(p){if(PROG.all||p<=5||p===CHRONO[0]||[1,2,3].some(l=>lvDone(p,l)))return true;const i=CHRONO.indexOf(p);return i>0&&phDone(CHRONO[i-1]);}
 function lvOpen(p,l){return phOpen(p)&&(l===1||!!PROG.all||lvDone(p,l-1));}
 function markLv(p,l){const a=PROG.d[p]||(PROG.d[p]=[0,0,0]);a[l-1]=1;saveProg();}
 function nextOf(p,l){if(l<3)return [p,l+1];const i=CHRONO.indexOf(p);return i>=0&&i<CHRONO.length-1?[CHRONO[i+1],1]:null;}
@@ -2595,7 +3045,13 @@ const SECRET_TXT={
  5:[['Daniel orava três vezes por dia e dava graças ao seu Deus.','Daniel 6.10'],['O meu Deus enviou o seu anjo e fechou a boca dos leões.','Daniel 6.22'],['Ele é o Deus vivo e permanece para sempre.','Daniel 6.26']],
  12:[['Quem sabe se não foi para um momento como este que você chegou a ser rainha?','Ester 4.14'],['Não tenha medo, pois eu estou com você.','Isaías 41.10'],['Foram dias de festa e alegria, de dar presentes aos amigos e ajudar os pobres.','Ester 9.22']],
  14:[['Hoje nasceu para vocês o Salvador, que é Cristo, o Senhor.','Lucas 2.11'],['Glória a Deus nas alturas, e paz na terra.','Lucas 2.14'],['Deus amou tanto o mundo que deu o seu Filho único.','João 3.16']],
- 15:[['Ame o seu próximo como a si mesmo.','Lucas 10.27'],['Vá e faça o mesmo.','Lucas 10.37'],['Há alegria no céu por uma pessoa que se arrepende.','Lucas 15.7']]};
+ 15:[['Ame o seu próximo como a si mesmo.','Lucas 10.27'],['Vá e faça o mesmo.','Lucas 10.37'],['Há alegria no céu por uma pessoa que se arrepende.','Lucas 15.7']],
+ 16:[['Venham comigo, e eu farei de vocês pescadores de gente.','Mateus 4.19'],['Eu sou o pão da vida.','João 6.35'],['Por que vocês estão com medo? Ainda não têm fé?','Marcos 4.40']],
+ 17:[['A sua fé curou você.','Marcos 10.52'],['Zaqueu, desça depressa, porque hoje preciso ficar na sua casa.','Lucas 19.5'],['O Filho do Homem veio buscar e salvar o que estava perdido.','Lucas 19.10']],
+ 18:[['Bendito o que vem em nome do Senhor! Hosana!','Mateus 21.9'],['Ninguém tem amor maior do que aquele que dá a vida pelos seus amigos.','João 15.13'],['Ele não está aqui: ressuscitou!','Mateus 28.6']],
+ 19:[['Vocês serão minhas testemunhas até os confins da terra.','Atos 1.8'],['Todos ficaram cheios do Espírito Santo.','Atos 2.4'],['O que eu tenho, isso eu dou: em nome de Jesus, ande!','Atos 3.6']],
+ 20:[['Tenham coragem! Eu confio em Deus.','Atos 27.25'],['Não tenha medo, Paulo!','Atos 27.24'],['Anunciava o reino de Deus com toda a coragem.','Atos 28.31']],
+ 21:[['Eu sou o Primeiro e o Último, aquele que vive.','Apocalipse 1.17-18'],['Deus vai enxugar dos olhos deles toda lágrima.','Apocalipse 21.4'],['Vejam, eu faço novas todas as coisas!','Apocalipse 21.5']]};
 const SECRETS=[];
 function secMask(p,l){const s=PROG.s;return s&&typeof s==='object'&&!Array.isArray(s)?(s[p+'-'+l]|0):0;}
 function secCount(p,l){const m=secMask(p,l);return (m&1)+((m>>1)&1)+((m>>2)&1);}
@@ -2970,7 +3426,7 @@ const MP={on:false,host:false,code:'',name:'Jogador',id:'',peers:new Map(),conns
     MP.start(true,code,nm(),err=>{if(err==='retry'&&n<3){create(n+1);return;}if(err){MP.reset();st(err==='retry'?'Tente de novo.':err);return;}
       $('mpCode').value=code;st('Sala criada! Passe este código para os amigos: '+code+'. Agora toque em Jogar.');});};
   $('mpCreate').onclick=()=>{audioInit();create(0);};
-  const join=()=>{const code=$('mpCode').value.trim().toUpperCase();if(!/^(1[0-5]|[1-9])[A-Z]{4}$/.test(code)){st('O código tem o número da fase e 4 letras, como 1ABCD ou 12ABCD.');return;}
+  const join=()=>{const code=$('mpCode').value.trim().toUpperCase();if(!/^(2[01]|1[0-9]|[1-9])[A-Z]{4}$/.test(code)){st('O código tem o número da fase e 4 letras, como 1ABCD ou 12ABCD.');return;}
     if(parseInt(code,10)!==PHASE){try{sessionStorage.setItem('cc_join',code);}catch(e){}nm();location.hash='fase'+parseInt(code,10)+'&sala='+code+(MPLOCAL?'&mplocal':'');location.reload();return;}
     st('Entrando na sala…');MP.start(false,code,nm(),err=>{if(err){MP.reset();st(err==='retry'?'Tente de novo.':err);}else st('Conectado! Esperando a sala responder…');});};
   $('mpJoin').onclick=()=>{audioInit();join();};
