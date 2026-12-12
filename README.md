@@ -2,7 +2,7 @@
 
 Jogo original de blocos em 3D com histórias da Bíblia, feito para crianças jogarem e narrarem.
 
-São 21 fases, de Gênesis ao Apocalipse,, em ordem cronológica, e cada fase tem 3 níveis:
+São 21 fases, de Gênesis ao Apocalipse, em ordem cronológica, e cada fase tem 3 níveis:
 
 1. A Criação do Mundo
 2. A Arca de Noé
