@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"></head><body>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0d1726"><meta name="description" content="Jogo de blocos em 3D com 15 histórias da Bíblia."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
 <title>Cubos da Criação</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -351,7 +351,7 @@ const OLDLV={
     {name:'O dilúvio e a promessa',start:'FLOOD',intro:['Choveu quarenta dias e quarenta noites, mas a arca flutuava em segurança.','Cuide dos animais, solte o corvo e a pomba e, no fim, agradeça a Deus.'],steps:['<b>Alimente os animais</b>.','<b>Solte as aves</b> pela janela do 3º andar.','<b>Saia da arca</b> e construa um altar.']}],
  2:[{name:'A cidade de tijolos',intro:['Depois do dilúvio, as famílias de Noé cresceram e todos falavam a mesma língua. Na planície de Sinear, eles começaram a fazer tijolos para construir uma cidade.'],steps:['<b>Fale com o mestre de obras</b>.','<b>Faça tijolos</b> cavando terra ou areia.','<b>Termine a casa</b> nos lugares brilhantes.']},
     {name:'A torre até o céu',start:'BUILD'},{name:'Deus confunde as línguas',start:'BEAM',intro:['A torre ficou bem alta. Mas o Senhor viu o orgulho do povo…'],steps:['Veja o que <b>Deus fez</b>.','<b>Tente conversar</b> com as pessoas.','<b>Pense</b> no que a história ensina.']}],
- 3:[{name:'Reunir o povo'},{name:'O mar se abre',start:'STAFF',intro:['O povo está na beira do mar, e o exército do faraó vem atrás. Moisés, estenda o cajado!'],steps:['<b>Aperte E</b> olhando para o mar.','<b>Atravesse em terra seca</b> com todo o povo.']},
+ 3:[{name:'A saída do Egito',intro:['Nível 1: comece na casa de Moisés. Pegue o cajado, prepare a viagem e depois reúna todas as famílias.'],steps:['<b>Fale com Arão</b> e pegue o <b>cajado</b> na sua casa.','<b>Prepare a viagem</b>: pães, água e o rebanho.','<b>Reúna as famílias</b> (marcas douradas) e leve todos até o mar.']},{name:'O mar se abre',start:'STAFF',intro:['O povo está na beira do mar, e o exército do faraó vem atrás. Moisés, estenda o cajado!'],steps:['<b>Aperte E</b> olhando para o mar.','<b>Atravesse em terra seca</b> com todo o povo.']},
     {name:'O cântico de Miriã',start:'CLOSE',intro:['Todos passaram em segurança! Agora as águas vão voltar ao seu lugar, e o povo vai cantar ao Senhor.'],steps:['<b>Estenda o cajado</b> de novo.','<b>Fale com Miriã</b>.','<b>Toque o tamborim</b> no ritmo.']}],
  4:[{name:'O pastor de ovelhas'},{name:'Comida para os irmãos',start:'D_FOOD',intro:['Davi cuidou bem das ovelhas. Agora Jessé, seu pai, tem uma tarefa para ele.'],steps:['<b>Fale com Jessé</b>.','<b>Leve comida</b> ao acampamento e fale com o rei Saul.']},
     {name:'Davi enfrenta Golias',start:'D_STONES',intro:['Davi confiou em Deus e foi enfrentar o gigante, sem armadura e sem espada.'],steps:['<b>Pegue 5 pedras lisas</b> no riacho.','<b>Use a funda</b> e confie no Senhor.']}],
@@ -1491,7 +1491,7 @@ function buildPerson(g,tunic,sash,skin,hair,beard){
   return {legs,arms};}
 const hero=new THREE.Group();
 const {legs:heroLegs,arms:heroArms}=NEW?buildPerson(hero,...(NL.hero||NP.hero)):PHASE===3?buildPerson(hero,0x8a5a3c,0xd8c08a,0xd9a073,0xd8d4cc,true):buildPerson(hero,0x3d6fb6,0xc99a3b,0xe0ac7e,0x4a2e1a,false);
-if(PHASE===3){box(heroArms[1],.07,2.1,.07,0x7a5230,0,-.35,.14);}
+let heroStaff=null;if(PHASE===3){heroStaff=box(heroArms[1],.07,2.1,.07,0x7a5230,0,-.35,.14);}
 if(NEW&&(NL.heroX||NP.heroX))dressUp(hero,heroArms,NL.heroX||NP.heroX);
 hero.visible=false;scene.add(hero);
 // cajado de Moisés na mão (primeira pessoa)
@@ -1858,7 +1858,7 @@ function updateSea(dt){
   if(stage===S.LEAD||stage===S.STAFF){peopleT-=dt;if(peopleT<=0){peopleT=5+Math.random()*4;const a=people[Math.floor(Math.random()*people.length)];setBubble(a,stage===S.STAFF?'E agora, Moisés?':PEOPLE_LINES[Math.floor(Math.random()*PEOPLE_LINES.length)],3);}}
   seaWarn-=dt;
   if(stage===S.LEAD&&player.pos.x>=CX-15&&Math.abs(player.pos.z-SEA_Z)<9&&people.some(a=>a.state==='wait')){if(seaWarn<=0){seaWarn=8;toast('Ainda falta gente! Volte e busque todas as famílias (marcas douradas).',null,5);}}
-  else if(stage===S.LEAD&&player.pos.x>=CX-15&&Math.abs(player.pos.z-SEA_Z)<9){stage=S.STAFF;toast('Chegamos ao mar! Estenda o cajado: aperte E.','Êxodo 14.16',5);updateObjective();}
+  else if(stage===S.LEAD&&player.pos.x>=CX-15&&Math.abs(player.pos.z-SEA_Z)<9){seaFear();}
   const target=(stage===S.PART||stage===S.CLOSING)&&stageT<4?1:0;staffRaise=lerp(staffRaise,target,Math.min(1,dt*6));
   if(stage===S.PART){windLevel=Math.min(1,stageT/2);setPart(ease(clamp(stageT/6,0,1)));updateObjective();
     if(stageT>2.5&&seaMsg===0){seaMsg=1;toast('O Senhor fez soprar um vento forte, e as águas se dividiram!','Êxodo 14.21',5);}
@@ -2081,7 +2081,7 @@ function startLion(){stage=S.D_LION;lionHits=0;lion=makeAnimal('leao');lion.x=38
   lion.path=[[25.5,57.5]];lion.mk=addMarker(lion.x,lion.y+3,lion.z,'lion');sfx.nope();toast('Cuidado! Um leão quer pegar uma ovelha! Corra até ele e espante-o.',null,5);updateObjective();}
 function lionGone(){if(!lion||lion.gone)return;lion.gone=true;removeMarkers('lion');lion.speed=6.5;lion.path=[[40.5,70.5],[44.5,80.5]];sfx.chime();
   toast('O leão fugiu! Davi disse: “O Senhor me livrou das garras do leão e do urso.”','1 Samuel 17.37',6);setTimeout(()=>{if(lion)lion.g.visible=false;if(stage===S.D_LION)startFood();},3500);}
-function startFood(){stage=S.D_FOOD;addMarker(jesse.x,jesse.y+3.4,jesse.z,'jesse');setBubble(jesse,'Davi, venha cá!',5);updateObjective();}
+function startFood(){if(davidFood())return;stage=S.D_FOOD;addMarker(jesse.x,jesse.y+3.4,jesse.z,'jesse');setBubble(jesse,'Davi, venha cá!',5);updateObjective();}
 function startCamp(){removeMarkers('jesse');stage=S.D_CAMP;campMsg=0;sfx.pick();toast('Jessé disse: “Leve este pão e estes queijos para os seus irmãos no acampamento.”','1 Samuel 17.17-18',6);addMarker(saul.x,saul.y+3.6,saul.z,'saul');updateObjective();}
 function putPebbles(){for(const p of pebbles)scene.remove(p.m);pebbles=[];for(let i=0;i<7;i++)removeMarkers('pb'+i);
   [[49.5,42.5],[52.5,45.5],[49.5,49.5],[52.5,52.5],[49.5,55.5],[52.5,40.5],[49.5,58.5]].forEach(([x,z],i)=>{const y=groundAt(x,z,30);const m=box(scene,.34,.2,.3,0xb9bcc4,x,y+.1,z);pebbles.push({m,x,z,i});addMarker(x,y+2,z,'pb'+i);});}
@@ -2167,7 +2167,7 @@ function startDaniel(){stage=S.L_ROOM;const door=[DH.x1,36];
   setTimeout(()=>toast('Daniel orava três vezes por dia, com as janelas abertas para o lado de Jerusalém.','Daniel 6.10',6),1500);updateObjective();}
 function roomComplete(){stage=S.L_PRAY;prayN=0;needPray=true;sfx.chime();toast('O quarto de oração ficou pronto! Suba e ore perto das janelas.',null,5);addMarker(PRAY.x,PRAY.y+2.2,PRAY.z,'pray');updateObjective();}
 const atPray=()=>Math.hypot(player.pos.x-PRAY.x,player.pos.z-PRAY.z)<2.6&&player.pos.y>PRAY.y-.6;
-function startLaw(){stage=S.L_LAW;lawT=0;removeMarkers('pray');removeMarkers('work');toast('Os outros chefes tinham inveja de Daniel, mas não achavam nenhum erro nele.','Daniel 6.4-5',5.5);
+function startLaw(){if(danielQuiz())return;stage=S.L_LAW;lawT=0;removeMarkers('pray');removeMarkers('work');toast('Os outros chefes tinham inveja de Daniel, mas não achavam nenhum erro nele.','Daniel 6.4-5',5.5);
   spies.forEach((a,i)=>{a.state='idle';a.speed=3;a.path=[[55.5,46.5+i]];});updateObjective();}
 function toDen(){stage=S.L_DEN;denT=0;lionMsg=0;removeMarkers('pray');const {cx,cz,fy}=DEN;nightTo=1;
   toast('O rei ficou muito triste, mas a lei não podia ser mudada. Daniel foi lançado na cova dos leões.','Daniel 6.14-16',6.5);
@@ -2260,7 +2260,10 @@ const Q={on:false,list:[],i:0,t:null,ent:{},inv:{},props:[],carry:null,extra:nul
 const ent=id=>Q.ent[id];
 const KE=()=>touchMode?'toque em Ação':'aperte E';
 const KC=()=>touchMode?'toque':'clique';
-const gy=(x,z,hint)=>groundAt(x,z,hint??WY-3);
+// chão onde se anda: sobe a partir do terreno até achar 2 blocos livres (assim ninguém vai parar em cima do telhado)
+function floorAt(x,z){const ix=Math.floor(x),iz=Math.floor(z);if(ix<0||iz<0||ix>=WX||iz>=WZ)return groundAt(x,z,WY-3);const sol=y=>{const b=getW(ix,y,iz);return isSolid(b)&&b!==B.LEAVES&&b!==B.LOG;};
+  let y=heights[iz*WX+ix]+1;while(y<WY-2&&(sol(y)||sol(y+1)))y++;return y;}
+const gy=(x,z,hint)=>hint!=null?groundAt(x,z,hint):floorAt(x,z);
 const pd=(x,z)=>Math.hypot(player.pos.x-x,player.pos.z-z);
 const ed=a=>{const v=a.g?a.g.getWorldPosition(new THREE.Vector3()):new THREE.Vector3(a.x,a.y,a.z);return Math.hypot(player.pos.x-v.x,player.pos.z-v.z)+Math.max(0,Math.abs(player.pos.y-v.y)-1.5);};
 function tagSprite(name,color){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.font='800 34px Nunito, system-ui, sans-serif';const w=Math.min(250,g.measureText(name).width+28);
@@ -2313,11 +2316,13 @@ function tp(x,z,yaw,y){player.pos.set(x,(y??gy(x,z))+.05,z);player.vel.set(0,0,0
 function setBlocks(list){for(const [x,y,z,b] of list){setBlock(x,y,z,b);if(b)protectedSet.add(key(x,y,z));}}
 function growTree(x,z,seed){if(placeTree(x,z,mulberry32(seed||x*31+z)))for(let dx=-3;dx<=3;dx+=3)for(let dz=-3;dz<=3;dz+=3)markDirty(x+dx,z+dz);}
 function light(x,y,z,c=0xffb35c,i=18,d=16){const l=new THREE.PointLight(c,i,d,1.5);l.position.set(x,y,z);scene.add(l);return l;}
-let nightGoal=null,waterGoal=null;function nightSet(v){nightGoal=v;}
+let staffHeld=true;let nightGoal=null,waterGoal=null;function nightSet(v){nightGoal=v;}
 function heroColors(c){dressUp(hero,heroArms,{stripes:c||[0xb5523b,0xf2c14e,0x3f7f5a,0x2f6f9f,0x8b3a5a]});}
 function heroChain(){dressUp(hero,heroArms,{chain:true});}
 // ---------- objetos para pegar (feitos de caixinhas) ----------
 const PROPS={
+  cajado:g=>{box(g,.09,1.7,.09,0x7a5230,0,.85,0);box(g,.09,.09,.34,0x7a5230,0,1.7,.13);box(g,.09,.3,.09,0x7a5230,0,1.58,.3);},
+  queijo:g=>{box(g,.44,.3,.44,0xf2d06a,0,.15,0);box(g,.1,.06,.1,0xd8b44a,.1,.31,.08);box(g,.08,.05,.08,0xd8b44a,-.1,.31,-.06);},
   pao:g=>{box(g,.5,.24,.32,0xc8874a,0,.12,0);box(g,.4,.08,.26,0xe0a868,0,.27,0);},
   jarro:g=>{box(g,.36,.46,.36,0xb5643c,0,.23,0);box(g,.22,.12,.22,0xa0522d,0,.52,0);box(g,.18,.04,.18,0x4fa0e0,0,.59,0);},
   feixe:g=>{box(g,.26,.7,.26,0xe8c25a,0,.35,0);box(g,.34,.1,.34,0xb58a2e,0,.3,0);box(g,.32,.2,.32,0xf2d27a,0,.72,0);},
@@ -2431,7 +2436,7 @@ const TT={
   update(t){for(const i of t.left){const p=t.pts[i];if(pd(p[0],p[1])<(t.r||3.4)){t.left=t.left.filter(k=>k!==i);const m=t.mks[i];scene.remove(m);markers.splice(markers.indexOf(m),1);t.n++;sfx.pick();if(p[2])toast(p[2],p[3],p[4]||5);if(t.onVisit)t.onVisit(t,i);if(!t.left.length)qDone(t);else updateObjective();break;}}},
   obj:t=>[t.title||'Explore',t.text||'Visite as marcas douradas.',t.n/t.pts.length,` (${t.n} de ${t.pts.length})`],
   skip(t,tp){for(const i of [...t.left]){const p=t.pts[i];if(tp)tp3(p[0],p[1]);else player.pos.set(p[0],player.pos.y,p[1]);TT.visit.update(t);}}},
- collect:{start(t){t.n=0;t.need=t.need??t.pts.length;t.ps=t.pts.map((p,i)=>{const o=prop(null,p[3]||t.kind,p[0],p[1],{y:p[2],scale:t.scale});if(t.mark!==false)o.mk=markAt(p[0],p[1],2.2,o.y-.05);return o;});},
+ collect:{start(t){if(diff===3&&t.mark===undefined&&t.pts.length>=3){t.mark=false;t.hint=true;}t.n=0;t.need=t.need??t.pts.length;t.ps=t.pts.map((p,i)=>{const o=prop(null,p[3]||t.kind,p[0],p[1],{y:p[2],scale:t.scale});if(t.mark!==false)o.mk=markAt(p[0],p[1],2.2,o.y-.05);return o;});},
   update(t){for(const p of t.ps){if(p.taken)continue;const dx=player.pos.x-p.x,dz=player.pos.z-p.z,dy=p.y-(player.pos.y+.6);if(Math.hypot(dx,dz)<(t.r||1.8)&&Math.abs(dy)<2.4){TT.collect.take(t,p);if(t.fin)return;}}
     if(t.hint){t.hT=(t.hT||0)-1/60;}},
   take(t,p){dropProp(p);if(p.mk){scene.remove(p.mk);markers.splice(markers.indexOf(p.mk),1);}t.n++;Q.inv[t.kind]=(Q.inv[t.kind]||0)+1;sfx.pick();burstAt(p.x,p.y+.3,p.z,0xffe08a);
@@ -2451,7 +2456,14 @@ const TT={
   pick:t=>t.left.concat(t.decoys?Object.keys(t.decoys):[]).map(ent),
   skip(t,tp){for(const id of [...t.left]){if(t.fin)break;if(t.kind)Q.inv[t.kind]=Math.max(1,Q.inv[t.kind]||0);const a=ent(id);if(tp&&a)tp2(a);TT.inspect.doIt(t,id);}}},
  build:{start(t){t.total=t.cells.length;for(const c of t.cells){const [x,y,z,b]=c;ghosts.set(key(x,y,z),[x,y,z,b]);protectedSet.add(key(x,y,z));}refreshGhosts();if(t.mark!==false){const c=t.cells[0];t.mk=addMarker(c[0]+.5,c[1]+2.6,c[2]+.5,'q');}},
-  obj(t){const d=t.total-ghosts.size;return [t.title||'Construa',t.text||(`Mire nos lugares brilhantes e ${KC()}.`),d/t.total,` (${d} de ${t.total})`];},
+  obj(t){const d=t.total-ghosts.size;return [t.title||'Construa',t.text||(`Mire nos lugares brilhantes e ${KC()}, ou chegue bem perto e ${KE()}.`),d/t.total,` (${d} de ${t.total})`];},
+  // ajuda: se a mira passar perto de um lugar brilhante (ou estiver bloqueada), coloca no mais próximo
+  click(t,dir){if(editLocked)return false;const d=dir||camera.getWorldDirection(new THREE.Vector3());const h=raycast(8,true,d);if(h&&h.ghost)return false;
+    const o=camera.getWorldPosition(new THREE.Vector3());let best=null,bs=1e9;const v=new THREE.Vector3();
+    for(const [,[x,y,z]] of ghosts){v.set(x+.5,y+.5,z+.5).sub(o);const along=v.dot(d);if(along<.3||along>8)continue;const perp=Math.sqrt(Math.max(0,v.lengthSq()-along*along));if(perp>1.1)continue;const sc=perp+along*.05;if(sc<bs){bs=sc;best=[x,y,z];}}
+    if(!best)return false;placeGhost({x:best[0],y:best[1],z:best[2]});return true;},
+  act(t){const p=player.pos;let best=null,bd=3.6;for(const [,[x,y,z]] of ghosts){const dd=Math.hypot(x+.5-p.x,y+.5-(p.y+1),z+.5-p.z);if(dd<bd){bd=dd;best=[x,y,z];}}
+    if(!best)return false;placeGhost({x:best[0],y:best[1],z:best[2]});return true;},
   check(t){if(!ghosts.size)qDone(t);else updateObjective();},
   skip(t){for(const [k,[x,y,z,b]] of [...ghosts]){setBlock(x,y,z,b||B.PLANK);ghosts.delete(k);}refreshGhosts();qDone(t);}},
  herd:{start(t){t.mks={};t.ids.forEach((id,i)=>{const a=ent(id);a.state='wait';a.qwait=t;a.idx=i;t.mks[id]=markOn(a);});t.mk=markAt(t.to[0],t.to[1],3.2);t.mk.visible=false;},
@@ -2514,7 +2526,7 @@ const TT={
 const touch2=()=>touchMode?'Toque em Ação':'Aperte E (ou clique)';
 // lugar seguro para teleportar (atalho Shift+N): chão firme, sem parede e, se der, fora d'água
 function safeSpot(x,z,yh){let wet=null;for(let r=0;r<=7;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const X=x+dx,Z=z+dz;if(X<1||Z<1||X>WX-1||Z>WZ-1)continue;
-  const y=groundAt(X,Z,yh??WY-3);if(isSolid(getW(Math.floor(X),y,Math.floor(Z)))||isSolid(getW(Math.floor(X),y+1,Math.floor(Z))))continue;if(y>=waterLevelAt(X,Z,y)-.3)return [X,y,Z];if(!wet)wet=[X,y,Z];}return wet||[x,groundAt(x,z,yh??WY-3),z];}
+  const y=yh!=null?groundAt(X,Z,yh):floorAt(X,Z);if(isSolid(getW(Math.floor(X),y,Math.floor(Z)))||isSolid(getW(Math.floor(X),y+1,Math.floor(Z))))continue;if(y>=waterLevelAt(X,Z,y)-.3)return [X,y,Z];if(!wet)wet=[X,y,Z];}return wet||[x,yh!=null?groundAt(x,z,yh):floorAt(x,z),z];}
 function tp2(a){const v=a.g.getWorldPosition(new THREE.Vector3());const s=safeSpot(v.x+1.6,v.z+1.6,v.y+2);tp(s[0],s[2],null,s[1]);}
 function tp3(x,z){const s=safeSpot(x,z);tp(s[0],s[2],null,s[1]);}
 // tira árvores do caminho de pessoas, objetos e tarefas
@@ -2563,10 +2575,48 @@ function goPhase(n,l=1){try{sessionStorage.setItem('cc_auto',n+'-'+l);}catch(e){
 function levelName(p,l){return p>=6?NPH[p].levels[l-1].name:OLDLV[p][l-1].name;}
 function showLevelCard(){const lv=NL,last=LEVEL===3;doneShown=true;const s=Math.round((performance.now()-stats.start)/1000);
   $('doneEb').textContent=last?'Fase '+dispN(PHASE)+' concluída!':'Fase '+dispN(PHASE)+' · Nível '+LEVEL+' concluído';$('doneTitle').textContent=lv.done.title;
-  $('doneBody').innerHTML=lv.done.paras.map(t=>`<p>${esc(t)}</p>`).join('')+(lv.done.ref?`<p class="ref">${lv.done.ref}</p>`:'')+`<div class="reward"><i>${lv.done.icon||'⭐'}</i><div><b>Recompensa: ${esc(lv.done.reward)}</b>${last?`<span>Você completou todos os níveis de “${esc(PHD.name)}”! ${nextOf(PHASE,3)?'A próxima fase, “'+esc(PHASES[nextOf(PHASE,3)[0]].name)+'”, está liberada.':'Você chegou ao fim das fases do jogo!'}</span>`:`<span>O nível ${LEVEL+1} foi liberado.</span>`}</div></div>`;
+  $('doneBody').innerHTML=lv.done.paras.map(t=>`<p>${esc(t)}</p>`).join('')+(lv.done.ref?`<p class="ref">${lv.done.ref}</p>`:'')+secLine(PHASE,LEVEL)+`<div class="reward"><i>${lv.done.icon||'⭐'}</i><div><b>Recompensa: ${esc(lv.done.reward)}</b>${last?`<span>Você completou todos os níveis de “${esc(PHD.name)}”! ${nextOf(PHASE,3)?'A próxima fase, “'+esc(PHASES[nextOf(PHASE,3)[0]].name)+'”, está liberada.':'Você chegou ao fim das fases do jogo!'}</span>`:`<span>O nível ${LEVEL+1} foi liberado.</span>`}</div></div>`;
   $('stTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('stLogsLabel').textContent='Tarefas feitas';$('stLogs').textContent=Q.done;$('stPlaced').textContent=stats.placed;
   const nx=nextOf(PHASE,LEVEL);const bn=$('btnNext');if(nx){bn.hidden=false;bn.textContent=nx[1]===1?'Próxima fase: '+PHASES[nx[0]].name:'Nível '+nx[1]+': '+levelName(nx[0],nx[1]);bn.onclick=()=>goPhase(nx[0],nx[1]);}else bn.hidden=true;
   $('btnFree').textContent='Continuar explorando';$('btnAgain').textContent='Jogar o nível de novo';$('done').hidden=false;overlayOpen=true;if(document.pointerLockElement)document.exitPointerLock();stage=S.FREE;updateObjective();}
+// ---------- desafio: 3 pergaminhos escondidos em cada nível (versículos) ----------
+const SECRET_TXT={
+ 6:[['No princípio, Deus criou os céus e a terra.','Gênesis 1.1'],['Deus viu tudo o que tinha feito, e era muito bom.','Gênesis 1.31'],['Os céus contam a glória de Deus.','Salmo 19.1']],
+ 1:[['Noé fez tudo o que Deus mandou.','Gênesis 6.22'],['Noé andava com Deus.','Gênesis 6.9'],['Ponho o meu arco nas nuvens como sinal da minha aliança.','Gênesis 9.13']],
+ 2:[['Deus é contra os orgulhosos, mas é bondoso com os humildes.','Tiago 4.6'],['Se o Senhor não constrói a casa, é inútil o trabalho de quem a constrói.','Salmo 127.1'],['O orgulho vem antes da queda.','Provérbios 16.18']],
+ 7:[['Abrão creu no Senhor.','Gênesis 15.6'],['Olhe para o céu e conte as estrelas, se puder. Assim será a sua família.','Gênesis 15.5'],['Existe alguma coisa difícil demais para o Senhor?','Gênesis 18.14']],
+ 8:[['O Senhor estava com José.','Gênesis 39.2'],['Vocês planejaram o mal contra mim, mas Deus o transformou em bem.','Gênesis 50.20'],['Sejam bondosos uns com os outros e perdoem uns aos outros.','Efésios 4.32']],
+ 9:[['Ela lhe deu o nome de Moisés, porque disse: “Eu o tirei das águas.”','Êxodo 2.10'],['O Senhor é quem cuida de você.','Salmo 121.5'],['Deixem as crianças virem a mim.','Marcos 10.14']],
+ 3:[['Não tenham medo! Fiquem firmes e vejam o que o Senhor vai fazer.','Êxodo 14.13'],['O Senhor lutará por vocês; fiquem calmos.','Êxodo 14.14'],['O Senhor é a minha força e o meu cântico.','Êxodo 15.2']],
+ 10:[['Seja forte e corajoso! O Senhor, seu Deus, estará com você por onde você andar.','Josué 1.9'],['Pela fé caíram as muralhas de Jericó.','Hebreus 11.30'],['Eu e a minha família serviremos ao Senhor.','Josué 24.15']],
+ 11:[['Aonde você for, eu irei.','Rute 1.16'],['O seu povo será o meu povo, e o seu Deus será o meu Deus.','Rute 1.16'],['O amigo ama em todos os momentos.','Provérbios 17.17']],
+ 4:[['O Senhor é o meu pastor; nada me faltará.','Salmo 23.1'],['O homem vê a aparência, mas o Senhor vê o coração.','1 Samuel 16.7'],['A batalha é do Senhor.','1 Samuel 17.47']],
+ 13:[['Na minha aflição, clamei ao Senhor, e ele me respondeu.','Jonas 2.2'],['A salvação vem do Senhor.','Jonas 2.9'],['Tu és um Deus bondoso e cheio de compaixão.','Jonas 4.2']],
+ 5:[['Daniel orava três vezes por dia e dava graças ao seu Deus.','Daniel 6.10'],['O meu Deus enviou o seu anjo e fechou a boca dos leões.','Daniel 6.22'],['Ele é o Deus vivo e permanece para sempre.','Daniel 6.26']],
+ 12:[['Quem sabe se não foi para um momento como este que você chegou a ser rainha?','Ester 4.14'],['Não tenha medo, pois eu estou com você.','Isaías 41.10'],['Foram dias de festa e alegria, de dar presentes aos amigos e ajudar os pobres.','Ester 9.22']],
+ 14:[['Hoje nasceu para vocês o Salvador, que é Cristo, o Senhor.','Lucas 2.11'],['Glória a Deus nas alturas, e paz na terra.','Lucas 2.14'],['Deus amou tanto o mundo que deu o seu Filho único.','João 3.16']],
+ 15:[['Ame o seu próximo como a si mesmo.','Lucas 10.27'],['Vá e faça o mesmo.','Lucas 10.37'],['Há alegria no céu por uma pessoa que se arrepende.','Lucas 15.7']]};
+const SECRETS=[];
+function secMask(p,l){const s=PROG.s;return s&&typeof s==='object'&&!Array.isArray(s)?(s[p+'-'+l]|0):0;}
+function secCount(p,l){const m=secMask(p,l);return (m&1)+((m>>1)&1)+((m>>2)&1);}
+function spawnSecrets(){if(SECRETS.length)return;const rnd=mulberry32(PHASE*131+LEVEL*17+7);const got=secMask(PHASE,LEVEL);const pts=[];
+  const refs=[];if(NEW){for(const t of Q.list){if(t.x!=null)refs.push([t.x,t.z,t.y]);if(t.to)refs.push([t.to[0],t.to[1]]);for(const k of ['pts','path'])if(Array.isArray(t[k]))for(const q of t[k])if(Array.isArray(q))refs.push([q[0],q[1],q[2]]);}
+    for(const a of Object.values(Q.ent))if(a&&Number.isFinite(a.x)&&!a.free)refs.push([a.x,a.z,a.y]);}
+  const R2=refs.filter(r=>Number.isFinite(r[0])&&Number.isFinite(r[1]));
+  const ok=(x,z,ry,wet)=>{if(x<3||z<3||x>WX-4||z>WZ-4)return null;const ix=Math.floor(x),iz=Math.floor(z);const h=heights[iz*WX+ix];const y=floorAt(x,z);if(y!==h+1)return null;
+    for(let k=0;k<4;k++)if(isSolid(getW(ix,y+k,iz)))return null;const under=y<waterLevelAt(x,z,y)-.3;if(under&&!wet)return null;if(ry!=null&&Math.abs(y-ry)>4)return null;return y;};
+  for(let tries=0;tries<2500&&pts.length<3;tries++){let x,z,ry=null,wet=false;
+    if(R2.length){const r=R2[Math.floor(rnd()*R2.length)];const a=rnd()*Math.PI*2,d=5+rnd()*7;x=r[0]+Math.cos(a)*d;z=r[1]+Math.sin(a)*d;
+      const fy=r[2]!=null&&Number.isFinite(r[2])?r[2]:floorAt(r[0],r[1]);ry=fy;wet=fy<waterLevelAt(r[0],r[1],fy)-1;}
+    else{x=10+rnd()*76;z=10+rnd()*76;if(Math.hypot(x-SPAWN.x,z-SPAWN.z)<14)continue;}
+    if(pts.some(p=>Math.hypot(p[0]-x,p[2]-z)<(R2.length?10:18)))continue;if(Math.hypot(x-SPAWN.x,z-SPAWN.z)<5)continue;const y=ok(x,z,ry,wet);if(y==null)continue;pts.push([Math.floor(x)+.5,y,Math.floor(z)+.5]);}
+  pts.forEach(([x,y,z],i)=>{if(got&(1<<i))return;const g=propMesh('rolo');g.scale.setScalar(1.5);g.position.set(x,y+.4,z);scene.add(g);
+    const l=new THREE.PointLight(0xffe08a,3,5,1.5);l.position.set(0,.6,0);g.add(l);SECRETS.push({g,x,y,z,i});clearPts([[x,z]]);});}
+function secretsTick(dt){for(let k=SECRETS.length-1;k>=0;k--){const s=SECRETS[k];s.g.rotation.y+=dt*1.6;s.g.position.y=s.y+.45+Math.sin(time*2.2+s.x)*.15;
+  if(Math.hypot(player.pos.x-s.x,player.pos.z-s.z)<1.6&&Math.abs(player.pos.y-s.y)<2.2){scene.remove(s.g);SECRETS.splice(k,1);burstAt(s.x,s.y+.6,s.z,0xffe08a);sfx.chime();
+    if(!PROG.s||typeof PROG.s!=='object'||Array.isArray(PROG.s))PROG.s={};const kk=PHASE+'-'+LEVEL;PROG.s[kk]=(PROG.s[kk]|0)|(1<<s.i);saveProg();
+    const t=(SECRET_TXT[PHASE]||[])[s.i];const n=secCount(PHASE,LEVEL);toast('📜 Pergaminho escondido '+n+' de 3: “'+(t?t[0]:'')+'”',t?t[1]:null,6.5);}}}
+function secLine(p,l){const n=secCount(p,l);return `<p class="small">📜 Pergaminhos escondidos: ${n} de 3${n<3?'. Jogue de novo para procurar os outros!':'. Você achou todos!'}</p>`;}
 
 // ---------- telas: título, seleção de fases, história, níveis ----------
 let curLv=LEVEL,lvPause=false,ffTo=null,ffN=0;
@@ -2586,6 +2636,7 @@ function setupStory(){const L=NEW?NL:OLDLV[PHASE][LEVEL-1];$('storyEb').textCont
   if(NEW){title=NL.title;paras=NL.intro;ref=NL.ref;steps=NL.steps;}
   else if(LEVEL===1){title=PHD.title;paras=PHD.paras.concat(L.intro||[]);ref=PHD.ref;steps=L.steps||PHD.steps;}
   else{title=L.name;paras=L.intro||[];ref=PHD.ref;steps=L.steps||[];}
+  steps=steps.concat(['<b>Desafio extra:</b> ache os 3 pergaminhos escondidos pelo mapa. Eles brilham, e cada um tem um versículo.']);
   $('storyTitle').textContent=title;
   $('storyBody').innerHTML=`<p class="lvname">Nível ${LEVEL}: ${esc(L.name)}</p>`+paras.map(t=>`<p>${esc(t)}</p>`).join('')+`<p class="ref">${ref}</p><ol>${steps.map(t=>`<li>${t}</li>`).join('')}</ol>`+NOTE;
   $('btnStart').textContent=NEW?'Começar':(LEVEL===1?PHD.btn:'Começar o nível '+LEVEL);
@@ -2607,10 +2658,10 @@ function startGame(resume){$('story').hidden=true;overlayOpen=false;playing=true
     if(PHASE===1){stage=S.BUILD;spawnFamily();startBuildStage(1);}
     else if(PHASE===2){if(LEVEL===1)startBabel1();else babelBegin();}
     else if(PHASE===4){startDavid();}else if(PHASE===5){startDaniel();}
-    else{stage=S.LEAD;spawnPeople();setTimeout(()=>toast('A coluna de nuvem ficou atrás do povo, para protegê-lo.','Êxodo 14.19',5),5000);}
+    else{seaExtras();if(LEVEL===1)startSea1();else{stage=S.LEAD;spawnPeople();setTimeout(()=>toast('A coluna de nuvem ficou atrás do povo, para protegê-lo.','Êxodo 14.19',5),5000);}}
     if(LEVEL>1){const st=OLDLV[PHASE][LEVEL-1].start;ffTo=ORDER.indexOf(S[st])*10;ffN=0;$('ffmsg').hidden=false;}
-    else toast(PHD.tip,'Dica',6);}
-  curLv=LEVEL;setEB();updateObjective();if(!touchMode)requestLock();}
+    else toast(PHASE===3?'Arão está esperando você em frente à casa de Moisés.':PHD.tip,'Dica',6);}
+  spawnSecrets();curLv=LEVEL;setEB();updateObjective();if(!touchMode)requestLock();}
 function babelBegin(){stage=S.BUILD;if(!workers.length)spawnWorkers();
   if(diff===1){let i=0;for(const [k,[x,y,z]] of [...ghosts]){if((i++)%2){setBlock(x,y,z,B.BRICK);ghosts.delete(k);}}}
   if(diff===3){const y=TOWER_BASE+7;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.max(Math.abs(dx),Math.abs(dz))===2){const x=CX+dx,z=CZ+dz;ghosts.set(key(x,y,z),[x,y,z]);protectedSet.add(key(x,y,z));}planks=Math.max(planks,2);renderHotbar();}
@@ -2623,7 +2674,7 @@ function startBabel1(){stage=S.QUEST;spawnWorkers();workers.forEach((a,i)=>Q.ent
   qStart([
     T.talk('mestre',[['Mestre de obras','Venha! Vamos fazer tijolos e queimá-los bem.','Gênesis 11.3'],['Mestre de obras','Vamos construir uma cidade, com uma torre que chegue até o céu. Assim vamos ficar famosos!','Gênesis 11.4'],['Mestre de obras','Primeiro, ajude a terminar as casas da cidade.']],{title:'Fale com o mestre de obras'}),
     T.cond({title:'Faça tijolos',text:()=>`Cave terra ou areia com o clique esquerdo (ou Quebrar) para fazer tijolos de barro. Tijolos: ${Math.min(planks,need)} de ${need}.`,check:()=>planks>=need,frac:()=>Math.min(1,planks/need),force(){planks=Math.max(planks,need);renderHotbar();}}),
-    T.build(cells.slice(0,need),{lim:true,title:'Termine a casa',text:()=>`Coloque os tijolos nos buracos da parede da casa (lugares brilhantes): mire e ${KC()}. Tijolos: ${planks}.`}),
+    T.build(cells.slice(0,need),{lim:true,title:'Termine a casa',text:()=>`Coloque os tijolos nos buracos da parede da casa (lugares brilhantes): mire e ${KC()}, ou chegue bem perto e ${KE()}. Tijolos: ${planks}.`}),
     T.talk('mestre',[['Mestre de obras','A cidade está crescendo! Agora vamos subir a torre bem alto.'],['','Eles queriam fama para si mesmos, e não glória para Deus.','Gênesis 11.4']],{title:'Fale com o mestre de obras'}),
   ],{lv:1,base:-60,onEnd(){for(const [k,v] of stash)ghosts.set(k,v);refreshGhosts();babelBegin();}});}
 function startBabel3(){stage=S.QUEST;workers.slice(0,4).forEach((a,i)=>{Q.ent['w'+i]=a;});
@@ -2632,16 +2683,76 @@ function startBabel3(){stage=S.QUEST;workers.slice(0,4).forEach((a,i)=>{Q.ent['w
     T.quiz([{q:'Por que Deus parou a construção da torre?',opts:['Porque as pessoas estavam orgulhosas e queriam glória só para elas','Porque faltaram tijolos','Porque choveu'],ok:0,yes:'Isso. Eles queriam ficar famosos sem Deus.',yref:'Gênesis 11.4-8'},
       {q:'O que a história de Babel ensina?',opts:['Que é bom se exibir','Que devemos ser humildes e dar glória a Deus','Que torres são proibidas'],ok:1,yes:'Isso! Quem é grande de verdade é Deus.'}],{title:'Pense na história'}),
   ],{lv:3,base:ORDER.indexOf(S.CONFUSE)*10+1,onEnd(){stage=S.FREE;updateObjective();finishPhase(1200);}});}
+// Mar Vermelho, nível 1: a saída do Egito começa na casa de Moisés
+let SEA1=null;
+function seaExtras(){if(SEA1)return;
+  const hs=WB.house(22,41,5,5,{door:'s',wall:B.WALL,roof:B.PLANK,h:3});WB.well(17,53);
+  if(LEVEL===1)WB.fence(27,46,31,52,(x,z)=>x===27&&(z===48||z===49||z===50));
+  for(let x=10;x<=34;x++)markDirty(x,40),markDirty(x,46),markDirty(x,52),markDirty(x,58);
+  clearPts([[27,46],[29,46],[31,46],[27,49],[31,49],[27,52],[29,52],[31,52],[29,49],[24,43],[24,47],[17,53]]);SEA1={hs};
+  const pal=[[0xf6f6f2,0xdedede],[0xe8e8e8,0x7a7a7a],[0xfbfbf8,0xf0f0ea],[0xc8a070,0x8a6a4a]];
+  for(let i=0;i<7;i++){const sea=i<4;const x=sea?44+i*3:12+((i*9)%18),z=sea?32+i*9:38+((i*13)%24);const [c,w]=pal[i%4];
+    swimmer('ave'+i,'ave',{color:c,wing:w,name:sea?'Gaivota':'Pomba',x,z,y:(sea?SEA:heights[Math.floor(z)*WX+Math.floor(x)])+6+(i%3),r:3+i%3,sp:(i%2?.5:-.6),bob:.5,scale:1.5});}}
+function startSea1(){stage=S.QUEST;staffHeld=false;const {hs}=SEA1;const fy=hs.y0;
+  npc('arao',{...LOOK.homem(1),tunic:0x3f6fa8,sash:0xf2c14e,turban:0xe8e0cc,x:25.5,z:48,yaw:-Math.PI/2,name:'Arão'});
+  const ln=(x,z)=>{const p=landNear(x,z);return [p[0]+.5,p[1]+.5];};
+  const pts=[[23.5,43.5,fy],[25.5,42.5,fy],ln(18,46),ln(19,51),ln(14,48),ln(21,56),ln(29,44)].slice(0,NEED(5));
+  const herd=[[14,38,'ovelha'],[12,58,'ovelha'],[31,37,'boi'],[32,61,'ovelha'],[9,48,'ovelha'],[28,64,'boi']].slice(0,NEED(4));
+  herd.forEach(([x,z,k],i)=>{const p=ln(x,z);beast('rb'+i,k,p[0],p[1],{name:k==='boi'?'Boi':'Ovelha'});});
+  const hard=diff===3;
+  qStart([
+    T.talk('arao',[['Arão','Moisés! O faraó mandou chamar você de noite e disse: “Saiam do Egito, vocês e o povo!”','Êxodo 12.31'],['Arão','Precisamos partir depressa. Vamos preparar tudo para a viagem!']],{title:'Fale com Arão'}),
+    T.collect('cajado',[[24.5,42.5,fy]],{title:'Pegue o cajado',text:'Entre na sua casa (a porta fica ao sul) e pegue o cajado.',msg:'O cajado está na sua mão!',then(){staffHeld=true;toast('Moisés levou na mão a vara de Deus.','Êxodo 4.20',5);}}),
+    T.collect('pao',pts.map(p=>[p[0],p[1],p[2]??null]),{title:'Pães sem fermento',mark:!hard,hint:hard,text:hard?'Procure os pães sem marcas: um pouco dentro da casa, o resto perto das casas. As dicas mostram se você está perto.':'Junte os pães que ainda não cresceram: dentro da casa e perto dela. É só passar por cima.',start(){toast('O povo levou a massa antes de crescer, porque saíram com pressa.','Êxodo 12.34,39',6);}}),
+    T.collect('jarro',[[16.5,53.6],[17.6,52.2],[18.4,53.8]].slice(0,NEED(2)+(hard?1:0)),{title:'Água para a viagem',text:'Encha os jarros no poço, a sudoeste (adaptação do jogo).',msg:'Jarro cheio!'}),
+    T.herd(herd.map((_,i)=>'rb'+i),[29.5,49.5],{title:'Reúna o rebanho',text:'Eles levaram ovelhas e bois. Ache os animais espalhados e chegue perto para que sigam você.',title2:'Leve os animais para o cercado',joinMsg:'Ele está seguindo você!',start(){toast('Foram com eles ovelhas, bois e muitos outros animais.','Êxodo 12.38',5);}}),
+    T.quiz([{q:'Por que o pão do povo não tinha fermento?',opts:['Porque eles não gostavam de fermento','Porque saíram do Egito com muita pressa','Porque o fermento acabou'],ok:1,yes:'Isso! Não deu tempo de a massa crescer.',yref:'Êxodo 12.39'},
+      ...(diff>1?[{q:'Quem ia com Moisés e ajudava a falar com o faraó?',opts:['Arão, seu irmão','José','Davi'],ok:0,yes:'Isso! Arão era o irmão de Moisés.',yref:'Êxodo 4.14-16'}]:[]),
+      ...(hard?[{q:'Como Deus guiava o povo no caminho?',opts:['Com um mapa','Com uma coluna de nuvem de dia e uma coluna de fogo de noite','Com uma estrela'],ok:1,yes:'Isso! Deus ia na frente deles.',yref:'Êxodo 13.21'}]:[])],{title:'Pense na história'}),
+    T.scene(5,[[0,'O Senhor ia na frente deles: de dia numa coluna de nuvem, de noite numa coluna de fogo.','Êxodo 13.21'],[2.6,()=>{sfx.chime();}]],{title:'A coluna de nuvem',text:'Deus guia o povo.'}),
+  ],{lv:1,base:-60,onEnd(){staffHeld=true;for(let x=27;x<=31;x++)for(let z=46;z<=52;z++){if(x!==27&&x!==31&&z!==46&&z!==52)continue;const y=heights[z*WX+x]+1;if(getW(x,y,z)===B.PLANK){protectedSet.delete(key(x,y,z));setBlock(x,y,z,0);}}stage=S.LEAD;spawnPeople();toast('Agora reúna as famílias do povo e leve todos até o mar!',null,5);updateObjective();}});clearTrees();}
+// pequenas missões entre as etapas das fases antigas
+function interlude(list,lv,base,after){stage=S.QUEST;qStart(list,{lv,base,onEnd:after});clearTrees();}
+const SS=(x,z)=>{const s=safeSpot(x,z);return [s[0],s[2],s[1]];};
+// Mar Vermelho, nível 2: o povo com medo antes do mar se abrir
+function seaFear(){people.forEach((a,i)=>{Q.ent['pv'+i]=a;});const ids=people.map((_,i)=>'pv'+i).filter((_,i)=>i%2===0).slice(0,NEED(5));
+  interlude([
+    T.scene(5,[[0,'O povo olhou para trás e viu os egípcios chegando. Todos ficaram com muito medo.','Êxodo 14.10']],{title:'O povo está com medo',text:'Eles precisam confiar em Deus.'}),
+    T.inspect(ids,{title:'Acalme o povo',text:()=>`Chegue perto das pessoas e ${KE()} para dizer: “Não tenham medo!”`,r:3.4,bubble:(id,n)=>['Vamos confiar!','Deus vai nos ajudar!','Ufa, obrigado, Moisés!','Estou mais calmo.','Vou ficar firme!','Deus está com a gente!'][n%6],start(){toast('Moisés disse: “Não tenham medo! Fiquem firmes e vejam o que o Senhor vai fazer.”','Êxodo 14.13',6);}}),
+    T.quiz([{q:'Quem ficou entre o povo e os egípcios para proteger o povo?',opts:['O anjo de Deus e a coluna de nuvem','Um muro de pedra','Os camelos'],ok:0,yes:'Isso! A nuvem protegeu o povo a noite toda.',yref:'Êxodo 14.19-20'},
+      ...(diff===3?[{q:'O que Deus mandou Moisés fazer?',opts:['Voltar para o Egito','Estender o cajado sobre o mar','Construir barcos'],ok:1,yes:'Isso! Agora é a sua vez.',yref:'Êxodo 14.16'}]:[])],{title:'Pense na história'}),
+  ],2,ORDER.indexOf(S.STAFF)*10+1,()=>{stage=S.STAFF;toast('Agora estenda o cajado sobre o mar: aperte E olhando para a água.','Êxodo 14.16',5);updateObjective();});}
+// Davi, nível 2: Jessé prepara a comida dos irmãos
+let davidFoodDone=false;
+function davidFood(){if(davidFoodDone)return false;davidFoodDone=true;Q.ent.jesse=jesse;jesse.name='Jessé';
+  npc('ajud',{...LOOK.pastor(1),x:24.5,z:51.5,yaw:Math.PI,name:'Pastor amigo'});
+  const pts=[[16.5,40.5],[24.5,41.5],[13.5,45.5],[27.5,45.5],[19.5,38.5],[22.5,47.5],[12.5,40.5]].map(p=>SS(p[0],p[1]));
+  const n=NEED(5);const bread=pts.slice(0,n).map(p=>[p[0],p[1],p[2]]);const ch=pts.slice(n,n+2).map(p=>[p[0],p[1],p[2],'queijo']);
+  interlude([
+    T.talk('jesse',[['Jessé','Davi, meu filho! Seus irmãos estão no acampamento do rei Saul.','1 Samuel 17.13'],['Jessé','Pegue este grão tostado e estes pães e leve depressa para eles. Leve também queijos para o comandante.','1 Samuel 17.17-18']],{title:'Fale com Jessé, seu pai'}),
+    T.collect('pao',bread.concat(ch),{title:'Junte a comida',mark:diff!==3,hint:diff===3,text:diff===3?'Procure os pães e os queijos perto da casa, sem marcas. As dicas mostram se você está perto.':'Pegue os pães e os queijos perto da casa (marcas douradas). É só passar por cima.',msg:'Guardado na sacola!'}),
+    T.talk('ajud',[['Davi','Você pode cuidar das minhas ovelhas enquanto eu viajo?'],['Pastor amigo','Pode ir, Davi! Eu cuido delas.','1 Samuel 17.20']],{title:'Deixe as ovelhas com alguém',text:'Davi não deixou as ovelhas sozinhas. Procure o pastor amigo perto do curral.'}),
+  ],2,ORDER.indexOf(S.D_FOOD)*10+1,()=>{startCamp();});return true;}
+// Daniel, nível 1: perguntas antes da lei injusta
+let danielQuizDone=false;
+function danielQuiz(){if(danielQuizDone)return false;danielQuizDone=true;
+  interlude([T.quiz([{q:'Quantas vezes por dia Daniel orava?',opts:['Uma vez por ano','Três vezes por dia','Nunca'],ok:1,yes:'Isso! Ele orava e agradecia a Deus três vezes por dia.',yref:'Daniel 6.10'},
+      {q:'Para onde Daniel olhava quando orava?',opts:['Para as janelas abertas, na direção de Jerusalém','Para o palácio','Para o chão'],ok:0,yes:'Isso! As janelas do quarto ficavam abertas na direção de Jerusalém.',yref:'Daniel 6.10'},
+      ...(diff===3?[{q:'Por que o rei gostava tanto de Daniel?',opts:['Porque Daniel era rico','Porque Daniel era fiel e trabalhava muito bem','Porque Daniel era alto'],ok:1,yes:'Isso! Não achavam nenhum erro nele.',yref:'Daniel 6.3-4'}]:[])],{title:'Pense na história'})],
+    1,ORDER.indexOf(S.L_PRAY)*10+5,()=>{startLaw();});return true;}
 function startSea3(){people.slice(0,1).forEach(()=>{});const p=player.pos;npc('miria',{...LOOK.mulher(2),x:p.x+2.5,z:p.z+1.5,name:'Miriã'});
   qStart([
     T.talk('miria',[['Miriã','Cantem ao Senhor, porque ele é grande e vitorioso!','Êxodo 15.21'],['Miriã','Pegue um tamborim e toque comigo!','Êxodo 15.20']],{title:'Fale com Miriã'}),
     T.rhythm({need:NEED(8),per:.9,title:'Toque o tamborim',onHit(){noise(.08,7000,2,.2,'highpass');tone(110,.18,.3,'sine',0,70);}}),
     T.scene(4,[[0,'Todo o povo dançou e cantou louvores a Deus!','Êxodo 15.1-2,20']],{title:'Que festa!',text:'O povo louva a Deus.'}),
+    T.quiz([{q:'Como o povo atravessou o mar?',opts:['Nadando','Em terra seca, porque Deus abriu as águas','De barco'],ok:1,yes:'Isso! Deus abriu um caminho no meio do mar.',yref:'Êxodo 14.21-22'},
+      {q:'Quem tocou o tamborim e cantou com as mulheres?',opts:['Sara','Miriã, irmã de Moisés','Rute'],ok:1,yes:'Isso! Miriã louvou a Deus com alegria.',yref:'Êxodo 15.20-21'},
+      ...(diff===3?[{q:'O que Moisés disse ao povo quando ficaram com medo?',opts:['“Corram!”','“Não tenham medo! Fiquem firmes e vejam o que o Senhor vai fazer.”','“Voltem para o Egito.”'],ok:1,yes:'Isso! Eles confiaram em Deus.',yref:'Êxodo 14.13'}]:[])],{title:'Pense na história'}),
   ],{lv:3,base:ORDER.indexOf(S.CELEB)*10+1,onEnd(){stage=S.FREE;people.forEach(a=>a.hop=false);updateObjective();finishPhase(1200);}});}
 function oldLevelNow(){if(Q.extra)return Q.extra.lv;const L=OLDLV[PHASE];if(!L)return 1;const r=MP.rank();let lv=1;for(let i=1;i<3;i++){const st=L[i].start;if(st&&r>=ORDER.indexOf(S[st])*10)lv=i+1;}return lv;}
 function oldLevelCard(done){const L=OLDLV[PHASE];lvPause=true;doneShownLv=true;
   $('doneEb').textContent='Fase '+dispN(PHASE)+' · Nível '+done+' concluído';$('doneTitle').textContent='Muito bem!';
-  const nx=L[curLv-1];$('doneBody').innerHTML=`<p>Você completou o nível ${done}: <b>${esc(L[done-1].name)}</b>.</p><div class="reward"><i>${PHD.icon}</i><div><b>Nível ${curLv} liberado: ${esc(nx.name)}</b><span>${(nx.intro||[]).map(esc).join(' ')}</span></div></div>`;
+  const nx=L[curLv-1];$('doneBody').innerHTML=`<p>Você completou o nível ${done}: <b>${esc(L[done-1].name)}</b>.</p>${secLine(PHASE,done)}<div class="reward"><i>${PHD.icon}</i><div><b>Nível ${curLv} liberado: ${esc(nx.name)}</b><span>${(nx.intro||[]).map(esc).join(' ')}</span></div></div>`;
   const s=Math.round((performance.now()-stats.start)/1000);$('stTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('stLogs').textContent=stats.logs;$('stPlaced').textContent=stats.placed;
   const bn=$('btnNext');bn.hidden=false;bn.textContent='Continuar: nível '+curLv;bn.onclick=()=>{$('done').hidden=true;overlayOpen=false;lvPause=false;doneShownLv=false;if(!dragMode)requestLock();};
   $('btnFree').hidden=true;$('btnAgain').hidden=true;$('done').hidden=false;overlayOpen=true;if(document.pointerLockElement)document.exitPointerLock();sfx.chime();}
@@ -2662,7 +2773,7 @@ function renderSelect(){const done=CHRONO.filter(phDone).length;$('selInfo').tex
     return `<button class="ph${open?'':' lock'}${d?' done':''}${p===PHASE?' cur':''}" data-p="${p}"><span class="ic">${open?P.icon:'🔒'}</span><b>Fase ${dispN(p)}</b><span class="nm">${esc(P.name)}</span><span class="sm">${esc(P.sum)}</span><span class="pips">${pips}</span><span class="st">${d?'Concluída ✓':open?'Disponível':'Bloqueada'}</span></button>`;}).join('');
   $('phGrid').querySelectorAll('.ph').forEach(b=>b.onclick=()=>pickPhase(+b.dataset.p));}
 function pickPhase(p){if(!phOpen(p)){const prv=CHRONO[CHRONO.indexOf(p)-1];selMsg(`Fase bloqueada. Para liberar, conclua os 3 níveis da fase ${dispN(prv)}: ${PHASES[prv].name}.`);return;}
-  const P=PHASES[p];$('lvPanel').innerHTML=`<h3>${P.icon} Fase ${dispN(p)} · ${esc(P.name)}</h3><p class="small">${esc(P.sum)} <span class="ref">${esc(P.ref||'')}</span></p><div class="lvs">`+[1,2,3].map(l=>{const o=lvOpen(p,l),d=lvDone(p,l);return `<button class="${o?'':'ghost'}"${o?'':' disabled'} data-l="${l}">${d?'✓ ':o?'':'🔒 '}Nível ${l}: ${esc(levelName(p,l))}</button>`;}).join('')+'</div>'+(lvOpen(p,2)?'':'<p class="small">Os níveis são liberados um de cada vez.</p>');
+  const P=PHASES[p];$('lvPanel').innerHTML=`<h3>${P.icon} Fase ${dispN(p)} · ${esc(P.name)}</h3><p class="small">${esc(P.sum)} <span class="ref">${esc(P.ref||'')}</span></p><div class="lvs">`+[1,2,3].map(l=>{const o=lvOpen(p,l),d=lvDone(p,l);return `<button class="${o?'':'ghost'}"${o?'':' disabled'} data-l="${l}">${d?'✓ ':o?'':'🔒 '}Nível ${l}: ${esc(levelName(p,l))}${secCount(p,l)?' · 📜 '+secCount(p,l)+'/3':''}</button>`;}).join('')+'</div>'+(lvOpen(p,2)?'':'<p class="small">Os níveis são liberados um de cada vez.</p>');
   $('lvPanel').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>{if(b.disabled)return;goPhase(p,+b.dataset.l);});$('lvPanel').scrollIntoView({block:'nearest',behavior:'smooth'});}
 $('selParent').onclick=()=>{if(PROG.all){$('lvPanel').innerHTML=`<p>Todas as fases estão liberadas pela área dos pais.</p><div class="lvs"><button id="pLock" class="ghost">Voltar a liberar aos poucos</button></div>`;$('pLock').onclick=()=>{PROG.all=false;saveProg();renderSelect();selMsg('Pronto: as fases voltam a ser liberadas uma de cada vez. O progresso salvo continua.');};return;}
   const a=6+Math.floor(Math.random()*4),b=5+Math.floor(Math.random()*4),r=a+b,opts=[r-2,r,r+3].sort(()=>Math.random()-.5);
@@ -2714,6 +2825,7 @@ function frame(){
     if(keys.ArrowLeft)player.yaw+=dt*2;if(keys.ArrowRight)player.yaw-=dt*2;
   }
   if(Q.on&&!lvPause&&playing)qUpdate(dt);
+  if(playing&&!lvPause)secretsTick(dt);
   if(!NEW&&playing)oldTick(dt);
   if(stage!==S.TITLE&&!lvPause){
     stageT+=dt;
@@ -2734,7 +2846,7 @@ function frame(){
       for(let s=.3;s<=4.5;s+=.15){const q=eye.clone().addScaledVector(back,s);if(solidAny(q.x,q.y,q.z)){d=s-.3;break;}}
       camera.position.copy(eye).addScaledVector(back,Math.max(.4,d)).add(new THREE.Vector3(0,.25,0));}
     else camera.position.copy(eye);
-    hero.visible=thirdPerson;hand.visible=!thirdPerson&&!editLocked&&PHASE!==3&&!Q.carryG;staff.visible=!thirdPerson&&PHASE===3;
+    hero.visible=thirdPerson;hand.visible=!thirdPerson&&!editLocked&&PHASE!==3&&!Q.carryG;staff.visible=!thirdPerson&&PHASE===3&&staffHeld;if(heroStaff)heroStaff.visible=staffHeld;
     if(PHASE===3){staff.position.set(.42,-.4+staffRaise*.3,-.8);staff.rotation.set(.1-staffRaise*1.1,0,-.22+staffRaise*.2);}
     hero.position.set(p.x,p.y,p.z);hero.rotation.y=player.yaw+Math.PI;
     const sp=Math.hypot(player.vel.x,player.vel.z);const ph=time*9;heroLegs[0].rotation.x=Math.sin(ph)*.6*Math.min(1,sp/4);heroLegs[1].rotation.x=-heroLegs[0].rotation.x;heroArms[0].rotation.x=-heroLegs[0].rotation.x*.8;heroArms[1].rotation.x=heroLegs[0].rotation.x*.8-swing*1.2-staffRaise*2.6;
@@ -2872,8 +2984,9 @@ const MP={on:false,host:false,code:'',name:'Jogador',id:'',peers:new Map(),conns
   const m=location.hash.match(/sala=((?:1[0-5]|[1-9])[A-Za-z]{4})/);let pend=null;try{pend=sessionStorage.getItem('cc_join');sessionStorage.removeItem('cc_join');}catch(e){}
   if(m||pend){$('mpPanel').hidden=false;$('title').classList.add('mp');$('mpCode').value=(pend||m[1]).toUpperCase();$('title').hidden=false;$('story').hidden=true;if(pend)join();else st('Escreva seu apelido e toque em Entrar.');}
 }
-window.__game={markers,isSolid,groundAt,B,Q,qSkip,dlgAuto,DLG,MEMO,PROG,get LEVEL(){return LEVEL},PHASE,NEW,get night(){return night},get waterY(){return waterY},openSelect,phOpen,lvOpen,goPhase,oldLevelNow,get curLv(){return curLv},get ffTo(){return ffTo},get doneShown(){return doneShown},spawn:SPAWN,MP,h:(x,z)=>heights[z*WX+x],THREE,scene,plantMat,blockMat,player,people,workers,partU,get stage(){return stage},skipStage,setStart:()=>$('btnStart').click(),raycast,renderer,camera,enableTouch,animals,ghosts,spots,get diff(){return diff},get daniel(){return {stage,ghosts:ghosts.size,prayN,needPray,lawT,night,tame:dLions.filter(a=>a.tame).length,lions:dLions.length,kingCame,py:player.pos.y}},get david(){return {stage,ghosts:ghosts.size,sheep:sheep.length,inPen:sheep.filter(a=>a.state==='pen').length,lionHits,stones,thrown,shots:shots.length,gol:gol&&[gol.x,gol.y,gol.z]}},get info(){return {stage,buildStage,building,ghosts:ghosts.size,queue:buildQueue.length,tar,wheat,berry,animalsInside,fs,birdT,waterY,arkDY,spots:spots.size,planks,fed:fed.size,floodT};},noahAction,placeBlock,breakBlock,getW,ARK};
+window.__game={get SECRETS(){return SECRETS},secCount,markers,isSolid,groundAt,floorAt,B,Q,qSkip,dlgAuto,DLG,MEMO,PROG,get LEVEL(){return LEVEL},PHASE,NEW,get night(){return night},get waterY(){return waterY},openSelect,phOpen,lvOpen,goPhase,oldLevelNow,get curLv(){return curLv},get ffTo(){return ffTo},get doneShown(){return doneShown},spawn:SPAWN,MP,h:(x,z)=>heights[z*WX+x],THREE,scene,plantMat,blockMat,player,people,workers,partU,get stage(){return stage},skipStage,setStart:()=>$('btnStart').click(),raycast,renderer,camera,enableTouch,animals,ghosts,spots,get diff(){return diff},get daniel(){return {stage,ghosts:ghosts.size,prayN,needPray,lawT,night,tame:dLions.filter(a=>a.tame).length,lions:dLions.length,kingCame,py:player.pos.y}},get david(){return {stage,ghosts:ghosts.size,sheep:sheep.length,inPen:sheep.filter(a=>a.state==='pen').length,lionHits,stones,thrown,shots:shots.length,gol:gol&&[gol.x,gol.y,gol.z]}},get info(){return {stage,buildStage,building,ghosts:ghosts.size,queue:buildQueue.length,tar,wheat,berry,animalsInside,fs,birdT,waterY,arkDY,spots:spots.size,planks,fed:fed.size,floodT};},noahAction,placeBlock,breakBlock,getW,ARK};
 frame();
 </script>
 
+<script>try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}catch(e){}</script>
 </body></html>
