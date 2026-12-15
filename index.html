@@ -1048,14 +1048,15 @@ NPH[14]={hero:[0x6b4a2b,0xd8c08a,0xc68a5a,0x3a2616,true],heroX:{turban:0xd8c08a}
   levels:[
    {name:'A viagem para Belém',title:'Maria e José a caminho',spawn:[16.5,43.5,-Math.PI/2],
     intro:['Naquele tempo, o imperador César Augusto mandou contar todas as pessoas do império. Cada um tinha que ir para a sua cidade.','José era da família de Davi, então foi com Maria, que estava esperando um bebê, para Belém. Você é José: prepare a viagem e cuide de Maria no caminho.'],
-    ref:'Lucas 2.1-5',steps:['<b>Fale com Maria</b> e <b>prepare a viagem</b>.','<b>Caminhe</b> com Maria e o burrinho.','Pare no poço e <b>dê água</b> ao burrinho.'],
+    ref:'Lucas 2.1-5',steps:['<b>Fale com Maria</b> e <b>prepare a viagem</b>.','<b>Caminhe</b> com Maria e o burrinho.','Pare no poço, <b>tire água</b> e dê ao burrinho.'],
     setup(){npc('maria',{...LOOK.mulher(0),tunic:0x3f6fb6,sash:0xf3efe4,veil:0xf3efe4,x:15.5,z:41.5,name:'Maria'});beast('burro','burro',18.5,42.5,{yaw:-Math.PI/2,name:'Burrinho'});},
     tasks:()=>[
      T.talk('maria',[['Maria','José, precisamos ir para Belém, a cidade de Davi, por causa da contagem do povo.','Lucas 2.3-4'],['José','Eu cuido de tudo. Vamos com calma, Maria.']],{title:'Fale com Maria'}),
      T.collect('pao',[[11.5,42.5],[13,42.8,null,'jarro'],[16.5,36.2,null,'cobertor'],[11.5,36.5,null,'pao']],{title:'Prepare a viagem',text:'Junte pão, água e um cobertor para a viagem.'}),
      T.act({x:18.5,z:42.5,r:3.5,title:'Prepare o burrinho',text:()=>`Chegue perto do burrinho e ${KE()} para Maria subir nele.`,onAct(){ride('maria','burro',.85);}}),
      T.escort(['burro'],[[24,44],[30,44],[33,45]],{title:'A caminho de Belém',text:'Caminhe junto com Maria e o burrinho pela estrada.',speed:1.9,waitSay:'Iii-ó!'}),
-     T.inspect(['burro'],{kind:'jarro',title:'Pausa no poço',text:()=>`O burrinho está com sede. Chegue perto dele e ${KE()} para dar água.`,bubble:'Iii-óóó!'}),
+     T.act({x:34.5,z:46.5,r:3.2,title:'Pausa no poço',text:()=>`O burrinho está com sede. Chegue perto do poço e ${KE()} para tirar água com o jarro.`,onAct(){Q.inv.jarro=Math.max(1,Q.inv.jarro||0);carryOn('jarro');burstAt(34.5,gy(33.5,45.5)+1.5,46.5,0x9ad0ff);toast('Você encheu o jarro de água fresquinha!',null,3);}}),
+     T.inspect(['burro'],{kind:'jarro',carry:true,title:'Dê água ao burrinho',text:()=>`Agora leve a água: chegue perto do burrinho e ${KE()}.`,bubble:'Iii-óóó!',then(){carryOff();}}),
      T.escort(['burro'],[[40,44],[48,44],[54.5,44.5]],{title:'Quase lá!',text:'Continue até a entrada de Belém.',speed:1.9}),
      T.scene(5,[[0,()=>nightSet(.55)],[.3,'Maria e José chegaram a Belém quando o dia estava terminando.',null,4.5]],{title:'Chegamos a Belém!',text:'Está ficando tarde.'}),
     ],
@@ -2889,7 +2890,7 @@ const TT={
  collect:{start(t){if(diff===3&&t.mark===undefined&&t.pts.length>=3){t.mark=false;t.hint=true;}t.n=0;t.need=t.need??t.pts.length;t.ps=t.pts.map((p,i)=>{const o=prop(null,p[3]||t.kind,p[0],p[1],{y:p[2],scale:t.scale});if(t.mark!==false)o.mk=markAt(p[0],p[1],2.2,o.y-.05);return o;});},
   update(t){for(const p of t.ps){if(p.taken)continue;const dx=player.pos.x-p.x,dz=player.pos.z-p.z,dy=p.y-(player.pos.y+.6);if(Math.hypot(dx,dz)<(t.r||1.8)&&Math.abs(dy)<2.4){TT.collect.take(t,p);if(t.fin)return;}}
     if(t.hint){t.hT=(t.hT||0)-1/60;}},
-  take(t,p){dropProp(p);if(p.mk){scene.remove(p.mk);markers.splice(markers.indexOf(p.mk),1);}t.n++;Q.inv[t.kind]=(Q.inv[t.kind]||0)+1;sfx.pick();burstAt(p.x,p.y+.3,p.z,0xffe08a);
+  take(t,p){dropProp(p);if(p.mk){scene.remove(p.mk);markers.splice(markers.indexOf(p.mk),1);}t.n++;Q.inv[t.kind]=(Q.inv[t.kind]||0)+1;if(p.kind&&p.kind!==t.kind)Q.inv[p.kind]=(Q.inv[p.kind]||0)+1;sfx.pick();burstAt(p.x,p.y+.3,p.z,0xffe08a);
     if(t.onTake)t.onTake(t,t.n,p);else if(t.msg)toast(typeof t.msg==='function'?t.msg(t.n):t.msg,null,2.5);
     if(t.n>=t.need){for(const o of t.ps)if(!o.taken){dropProp(o);if(o.mk){scene.remove(o.mk);markers.splice(markers.indexOf(o.mk),1);}}qDone(t);}else updateObjective();},
   near(t){let b=1e9;for(const p of t.ps)if(!p.taken)b=Math.min(b,pd(p.x,p.z));return b;},
